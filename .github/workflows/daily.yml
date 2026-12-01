@@ -53,6 +53,9 @@ jobs:
         run: |
           npm install -g @anthropic-ai/claude-code
           pip install --quiet semgrep bandit || true
+      - name: Refresh public API catalog (no credentials involved)
+        if: steps.creds.outputs.go == 'true'
+        run: python3 -m orchestrator.apis refresh || echo "::warning::could not refresh the public-apis snapshot; using the committed one"
       - name: Run the agency
         if: steps.creds.outputs.go == 'true'
         env:

@@ -2,17 +2,19 @@
  "projects": [
   {
    "date": "2026-12-01",
-   "name": "Regex Dojo",
-   "slug": "regex-dojo",
-   "pitch": "Bite-size regex puzzles with instant feedback, fully offline.",
-   "category": "developer-tools",
+   "name": "Focus Garden",
+   "slug": "focus-garden",
+   "pitch": "A calm focus timer that grows a tiny garden as you finish sessions.",
+   "category": "productivity",
    "platform": "web",
-   "score": 7.7,
+   "score": 7.65,
    "tasks": 22,
    "design": [
-    "precision-dense",
-    "speed-keyboard"
+    "merchant-utility",
+    "adaptive-material"
    ],
+   "apis": [],
+   "api_issues": [],
    "design_audit": {
     "remaining": 0,
     "notes": []
@@ -38,7 +40,7 @@
    "status": "completed",
    "cost_usd": 0.0,
    "demo": true,
-   "finished": "2026-12-01T00:27:14Z"
+   "finished": "2026-12-01T00:35:23Z"
   }
  ]
 }

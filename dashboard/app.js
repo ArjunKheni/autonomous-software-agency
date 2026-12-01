@@ -64,7 +64,7 @@
       h('p', { class: 'muted' }, 'When one provider runs out of quota mid-task, the same task continues on the next connected provider. Free tiers and local Ollama work without any paid plan.'));
   }
   function stages(st) {
-    const names = ['discover', 'rank', 'decide', 'plan', 'design', 'build', 'design-review', 'test', 'security', 'marketing', 'publish'];
+    const names = ['discover', 'rank', 'decide', 'plan', 'design', 'build', 'api-check', 'design-review', 'test', 'security', 'marketing', 'publish'];
     const by = {}; (st.stages || []).forEach((s) => { by[s.name] = s; });
     return h('div', { class: 'stages' }, names.map((n) => { const s = by[n]; return h('div', { class: 'stage ' + (s ? s.status : '') }, h('b', {}, n), h('div', { class: 'muted' }, s ? s.status + (s.owner ? ' - ' + s.owner : '') : 'pending')); }));
   }
@@ -74,7 +74,7 @@
       h('h3', {}, p.name, p.demo ? h('span', { class: 'pill' }, 'demo') : null), h('p', {}, p.pitch),
       h('div', {}, h('span', { class: 'pill' }, p.category), h('span', { class: 'pill' }, 'score ' + p.score), h('span', { class: 'pill ' + (p.tests && p.tests.passed ? 'ok' : 'bad') }, p.tests && p.tests.passed ? 'tests passed' : 'tests failing'),
         h('span', { class: 'pill ' + (sec.passed ? 'ok' : 'bad') }, sec.passed ? 'security gate passed' : 'security blocked'),
-        (p.design || []).map((x) => h('span', { class: 'pill' }, 'design: ' + x))),
+        (p.design || []).map((x) => h('span', { class: 'pill' }, 'design: ' + x)), (p.apis || []).map((x) => h('span', { class: 'pill' }, 'api: ' + x))),
       h('div', { class: 'muted' }, 'Findings: ' + (Object.entries(c).map(([k, v]) => k + ' ' + v).join(', ') || 'none') + ' | cost $' + (p.cost_usd || 0)),
       p.repo_url ? h('p', {}, h('a', { href: /^https:\/\/github\.com\//.test(p.repo_url) ? p.repo_url : '#', rel: 'noopener noreferrer' }, 'Open repository')) : (p.path ? h('p', { class: 'muted' }, 'In this repo: ' + p.path) : null));
   }

@@ -1,5 +1,5 @@
 {
- "total_agents": 746,
+ "total_agents": 749,
  "total_teams": 174,
  "divisions": {
   "exe": {
@@ -10,7 +10,7 @@
   "res": {
    "label": "Research & Discovery",
    "color": "#7C3AED",
-   "agents": 28
+   "agents": 29
   },
   "prd": {
    "label": "Product Management",
@@ -35,7 +35,7 @@
   "be": {
    "label": "Backend Engineering",
    "color": "#2563EB",
-   "agents": 25
+   "agents": 27
   },
   "mob": {
    "label": "Mobile Engineering",
@@ -396,6 +396,18 @@
    "model": "sonnet",
    "tools": "Read, Grep, Glob, WebSearch, WebFetch",
    "focus": "spots rising developer topics"
+  },
+  {
+   "id": "res-public-api-scout",
+   "title": "Public API Scout",
+   "division": "res",
+   "team": "Trend Scouting",
+   "level": 4,
+   "reports_to": "res-trend-scouting-lead",
+   "kind": "research",
+   "model": "sonnet",
+   "tools": "Read, Grep, Glob, WebSearch, WebFetch",
+   "focus": "mines the public-apis directory for no-key APIs that unlock new app ideas"
   },
   {
    "id": "res-market-analysis-lead",
@@ -2376,6 +2388,30 @@
    "model": "sonnet",
    "tools": "Read, Write, Edit, Grep, Glob",
    "focus": "builds background work"
+  },
+  {
+   "id": "be-api-catalog-curator",
+   "title": "API Catalog Curator",
+   "division": "be",
+   "team": "Integration",
+   "level": 4,
+   "reports_to": "be-integration-lead",
+   "kind": "eng",
+   "model": "sonnet",
+   "tools": "Read, Write, Edit, Grep, Glob",
+   "focus": "keeps the public-apis snapshot fresh and parsed"
+  },
+  {
+   "id": "be-api-terms-reviewer",
+   "title": "API Terms Reviewer",
+   "division": "be",
+   "team": "Integration",
+   "level": 4,
+   "reports_to": "be-integration-lead",
+   "kind": "eng",
+   "model": "sonnet",
+   "tools": "Read, Write, Edit, Grep, Glob",
+   "focus": "checks rate limits, terms, HTTPS and CORS before an API is used"
   },
   {
    "id": "be-serverless-and-edge-lead",

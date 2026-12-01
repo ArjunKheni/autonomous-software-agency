@@ -3,7 +3,7 @@
 # kinds: research eng qa sec mkt ops legal design
 
 ## res|Research & Discovery|cro|research|#7C3AED
-Trend Scouting: Hacker News Scout=mines Show HN and Ask HN threads for unmet needs; GitHub Trending Scout=tracks fast-growing repos and the gaps around them; Product Hunt Scout=reads launches and comment-section demand; Reddit Pain Scout=finds recurring complaints in niche communities; Dev.to and Lobsters Scout=spots rising developer topics
+Trend Scouting: Hacker News Scout=mines Show HN and Ask HN threads for unmet needs; GitHub Trending Scout=tracks fast-growing repos and the gaps around them; Product Hunt Scout=reads launches and comment-section demand; Reddit Pain Scout=finds recurring complaints in niche communities; Dev.to and Lobsters Scout=spots rising developer topics; Public API Scout=mines the public-apis directory for no-key APIs that unlock new app ideas
 Market Analysis: Market Sizing Analyst=estimates reachable audience; Pricing Analyst=benchmarks pricing and monetisation; Trend Forecaster=separates durable trends from hype; Seasonality Analyst=times ideas to calendar demand
 Competitor Intelligence: Competitor Teardown Analyst=compares rival features and gaps; App Store Review Miner=mines store reviews for missing features; Open Source Alternatives Analyst=checks existing OSS to avoid duplicates; Positioning Mapper=finds white space in the market
 Idea Ranking Panel: Feasibility Judge=scores whether it can ship in one day; Novelty Judge=scores uniqueness against existing tools; Impact Judge=scores user value and shareability; Distribution Judge=scores how easily it spreads; Devil's Advocate=argues against each shortlisted idea
@@ -49,7 +49,7 @@ Frontend Tooling: Build Tooling Engineer=owns Vite and bundlers; Component Libra
 API Engineering: REST API Engineer=builds REST services; GraphQL Engineer=builds GraphQL schemas; API Contract Reviewer=checks OpenAPI contracts; Input Validation Engineer=validates every boundary
 Data Storage: Database Schema Engineer=designs schemas; Migration Engineer=writes safe migrations; Caching Engineer=adds caches safely; Database Optimizer=tunes queries and indexes
 Auth and Accounts: Authentication Engineer=builds sign-in safely; Authorization Engineer=enforces permissions; Session Security Engineer=hardens sessions
-Integration: Third-party Integration Engineer=wraps external APIs; Webhook Engineer=builds idempotent webhooks; Queue and Jobs Engineer=builds background work
+Integration: Third-party Integration Engineer=wraps external APIs; Webhook Engineer=builds idempotent webhooks; Queue and Jobs Engineer=builds background work; API Catalog Curator=keeps the public-apis snapshot fresh and parsed; API Terms Reviewer=checks rate limits, terms, HTTPS and CORS before an API is used
 Serverless and Edge: Serverless Engineer=builds functions; Edge Function Engineer=builds edge logic; Python Backend Engineer=builds FastAPI and Flask; Node Backend Engineer=builds Express and Fastify; Go Backend Engineer=builds small Go services
 
 ## mob|Mobile Engineering|cto|eng|#0EA5E9

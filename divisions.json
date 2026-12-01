@@ -8,7 +8,7 @@
     "res": {
       "label": "Research & Discovery",
       "color": "#7C3AED",
-      "agents": 28
+      "agents": 29
     },
     "prd": {
       "label": "Product Management",
@@ -33,7 +33,7 @@
     "be": {
       "label": "Backend Engineering",
       "color": "#2563EB",
-      "agents": 25
+      "agents": 27
     },
     "mob": {
       "label": "Mobile Engineering",

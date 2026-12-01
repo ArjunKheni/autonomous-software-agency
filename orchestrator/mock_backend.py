@@ -45,7 +45,7 @@ def respond(stage, prompt, cwd: Path, ctx):
             "<body><main class=\"wrap\"><h1>%s</h1><p class=\"muted\">%s</p><button type=\"button\">Get started</button></main></body></html>\n" % (i["name"], i["name"], i["pitch"]), encoding="utf-8")
         (cwd / "style.css").write_text(".wrap { max-width: 40rem; margin: 0 auto; padding: var(--space-8) var(--space-4); }\nh1 { font-size: var(--text-2xl); line-height: 1.15; }\n", encoding="utf-8")
         (cwd / "package.json").write_text(json.dumps({"name": i["slug"], "version": "0.1.0", "private": True, "scripts": {"test": "node --test"}}, indent=2) + "\n")
-        (cwd / "agency.json").write_text(json.dumps({"name": i["name"], "slug": i["slug"], "description": i["pitch"], "type": "static", "platform": i["platform"], "category": i["category"]}, indent=2) + "\n")
+        (cwd / "agency.json").write_text(json.dumps({"name": i["name"], "slug": i["slug"], "description": i["pitch"], "type": "static", "platform": i["platform"], "category": i["category"], "apis": []}, indent=2) + "\n")
         return "Built static app (demo)."
     if stage == "tests":
         (cwd / "app.test.js").write_text(

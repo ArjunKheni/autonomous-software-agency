@@ -12,3 +12,5 @@ Goal: nobody can obtain your API keys from this public repo, its workflows, its 
 8. **Desktop app.** `contextIsolation`, `sandbox`, no Node in the page, strict CSP, navigation locked, invoke-only IPC with allow-listed channels, only `https` external links.
 
 Residual risk: a compromised model provider sees prompts you send; pin Actions by SHA for stricter supply-chain control; rotate any key you ever pasted into a chat or file.
+
+9. **Public API usage.** The public-apis snapshot is treated as untrusted data in prompts. Static apps may only call APIs listed as no-key, HTTPS and CORS-enabled (`apis.check_usage`); keyed APIs require a server-side proxy and placeholders. Nothing in the pipeline harvests credentials from any source.

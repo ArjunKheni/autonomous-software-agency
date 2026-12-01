@@ -16,7 +16,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import design, llm, verify
+from . import apis, design, llm, verify
 from .ledger import Ledger, now, read_json, write_json
 from .publish import PublishError, publish
 
@@ -129,8 +129,8 @@ def main(argv=None):
                 led.task("discover-" + agent_id, "Scout ideas: " + where, "res", agent_id, "doing", stage="discover")
                 out = r.agent(agent_id, "scout", "Find up to 6 NEW app/tool ideas buildable in ONE day by a small team, from %s. "
                               "Use only public sources. Avoid these past projects: %s. Reply with ONLY JSON: "
-                              '{"ideas":[{"name","slug","pitch","category","platform":"web|mobile","audience","evidence":[urls],'
-                              '"scores":{"impact":0-10,"feasibility":0-10,"novelty":0-10,"distribution":0-10}}]}' % (where, ", ".join(past) or "none"),
+                              '{"ideas":[{"name","slug","pitch","category","platform":"web|mobile","audience","evidence":[urls],"apis":[names from the list below],'
+                              '"scores":{"impact":0-10,"feasibility":0-10,"novelty":0-10,"distribution":0-10}}]}\n\n' % (where, ", ".join(past) or "none") + apis.prompt_block(apis.inspiration()),
                               WEB, cwd=r.work.parent, turns=12, hint=where)
                 try:
                     ideas += llm.extract_json(out).get("ideas", [])
@@ -203,12 +203,23 @@ def main(argv=None):
                     "Follow design/BRIEF.md and DESIGN.md: link design/tokens.css and design/base.css in every page and style ONLY with the CSS variables (no hardcoded colours). "
                     "Prefer a dependency-free static app unless a server is essential. Also write agency.json: "
                     '{"name","slug","description","type":"static|node|python","start":"npm start","platform","category"}. '
-                    "Tasks: %s\nProject: %s" % (json.dumps([t["title"] for t in tasks]), json.dumps(idea)), WRITE, turns=40, ctx={"idea": idea})
+                    "Tasks: %s\nProject: %s\n\n%s" % (json.dumps([t["title"] for t in tasks]), json.dumps(idea), apis.prompt_block(apis.suggest(idea, idea["platform"]))), WRITE, turns=40, ctx={"idea": idea})
             if not (r.work / "agency.json").exists():
                 raise Abort("build did not produce agency.json")
             for t in led.tasks:
                 if t["stage"] == "plan" and t["division"] in ("fe", "be", "des", "prd", "mob", "spc", "std"):
                     led.set_task(t["id"], "done")
+        # 5a. API CHECK (public-apis directory)
+        with r.stage("api-check", "be-integration-lead"):
+            meta_now = json.loads((r.work / "agency.json").read_text())
+            problems = apis.check_usage(meta_now)
+            serious = [x for x in problems if x["severity"] in ("medium", "high")]
+            if serious:
+                led.event("be-integration-lead", "api-check", "%d API issue(s); sending back to engineering" % len(serious), "warn")
+                r.agent("fe-web-frontend-lead", "fix", "Fix these API usage problems: replace key-requiring APIs with no-key HTTPS+CORS ones from the list, or remove them. Update agency.json apis.\n" + untrusted(json.dumps(serious)), WRITE, turns=12)
+                problems = apis.check_usage(json.loads((r.work / "agency.json").read_text()))
+            record["apis"] = (json.loads((r.work / "agency.json").read_text()).get("apis") or [])[:12]
+            record["api_issues"] = [x["title"] for x in problems][:6]
         # 5b. DESIGN REVIEW (finish gate)
         with r.stage("design-review", "des-ui-finish-gate-reviewer"):
             issues = design.audit_project(r.work)

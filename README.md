@@ -1,6 +1,6 @@
 # Autonomous Software Agency
 
-An open, fully public AI software agency: **746 specialist agents** in 174 teams across 33 divisions (CEO > C-suite > VPs > team leads > specialists) that **find a project idea, design it, build it, test it, try to hack it, market it and publish one project every day**, with a live dashboard anyone can watch, a native desktop app, **2,013 self-tested skills**, and a one-step, human-approved path to Google Play and the App Store.
+An open, fully public AI software agency: **749 specialist agents** in 174 teams across 33 divisions (CEO > C-suite > VPs > team leads > specialists) that **find a project idea, design it, build it, test it, try to hack it, market it and publish one project every day**, with a live dashboard anyone can watch, a native desktop app, **2,071 self-tested skills**, and a one-step, human-approved path to Google Play and the App Store.
 
 It works with **no paid AI subscription**: free-tier providers and local Ollama are first-class, and when one provider runs out of quota mid-task the same task continues on the next connected provider.
 
@@ -10,7 +10,7 @@ It works with **no paid AI subscription**: free-tier providers and local Ollama 
 
 ```bash
 python3 -m orchestrator.run_daily --backend mock --publish none --force   # offline demo of the full pipeline
-python3 -m skills selftest                                                # 2,013 skills prove themselves
+python3 -m skills selftest                                                # 2,071 skills prove themselves
 python3 -m skills run convert-km-to-mi 42.195
 ```
 
@@ -18,15 +18,16 @@ python3 -m skills run convert-km-to-mi 42.195
 
 | Piece | Where | Notes |
 |---|---|---|
-| 746 agents | `.claude/agents/`, `agency/ROSTER.md`, `data/org.json` | Generated from `agency/roster_data.txt`; personality, workflow, deliverables, metrics, safety rules |
+| 749 agents | `.claude/agents/`, `agency/ROSTER.md`, `data/org.json` | Generated from `agency/roster_data.txt`; personality, workflow, deliverables, metrics, safety rules |
 | Daily pipeline | `orchestrator/` | discover > rank > decide > plan > design > build > design-review > test > security > marketing > publish |
 | AI provider router | `orchestrator/providers.py` | Claude, Gemini, OpenRouter, Groq, Mistral, Cerebras, GitHub Models, Ollama; auto-failover mid-task |
 | Design Formula Library | `design/formulas.json` | 14 formulas distilled from public design systems (Apple HIG, Material, Stripe, Linear, Airbnb, Notion, Spotify, Duolingo, ...). Principles only: no logos, brand colours, fonts or screens. All tokens pass WCAG AA |
-| Skills | `skills/` (+ 14 workflow skills in `.claude/skills/`) | 2,013 skills, each with a self-test CI runs. Find them with the `skill-finder` skill or `python3 -m skills search` |
+| Skills | `skills/` (+ 14 workflow skills in `.claude/skills/`) | 2,071 skills, each with a self-test CI runs. Find them with the `skill-finder` skill or `python3 -m skills search` |
 | Security gate | `orchestrator/verify.py`, `secrets_guard.py` | Secret scan, SAST (147 rules), npm audit / semgrep / bandit when present, localhost-only attack probes |
 | Dashboard | `dashboard/` | Static site (GitHub Pages) showing stages, tasks, activity, projects, providers, agents, skills, designs |
 | Desktop app | `desktop/` | Electron for macOS, Linux, Windows: browse/install agents, run the pipeline, manage providers, run skills |
 | Store release | `orchestrator/store_release.py`, `.github/workflows/store-release.yml` | One command, human approval required |
+| Public API catalog | `data/public-apis.json`, `orchestrator/apis.py` | 2,425 APIs from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT): scouts use it for ideas, builders prefer the 671 that need no key + HTTPS + CORS, an `api-check` stage rejects keyed APIs in static apps. 58 `api-*` skills |
 | Installers | `scripts/install.js`, `lib/agents.js` | 15 tools: Claude Code, Copilot, Antigravity, Gemini CLI, OpenCode, Cursor, Aider, Windsurf, OpenClaw, Qwen, Kimi, Codex, Osaurus, Hermes, DeepSeek Harness |
 
 ## Connect AI providers (free is fine)
@@ -61,6 +62,16 @@ cd desktop && npm install && npm start        # run
 npm run dist                                  # build for the OS you are on (macOS .dmg, Windows .exe, Linux AppImage/.deb)
 ```
 CI builds all three on tag `v*` (`.github/workflows/desktop-release.yml`). Builds are unsigned unless you add `CSC_LINK`/`CSC_KEY_PASSWORD`, so macOS/Windows will show a first-run warning. Keys are stored with the OS keychain via Electron `safeStorage` and never written in plain text.
+
+## Public APIs (no keys needed)
+
+The agents use the [public-apis](https://github.com/public-apis/public-apis) directory (MIT) as an idea and integration source. Each entry says whether it needs a key; **static web apps only get APIs with no key, HTTPS and CORS**, so generated projects have nothing secret to leak. If a keyed API is unavoidable the builder must use `.env.example` placeholders and a server-side proxy. The agents never collect, guess or reuse anyone's API keys.
+
+```bash
+python3 -m orchestrator.apis refresh          # update the snapshot (no key needed)
+python3 -m skills run api-search "weather" --arg safe=1
+python3 -m skills list public-apis
+```
 
 ## Honest limitations
 

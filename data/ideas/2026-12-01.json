@@ -2,22 +2,22 @@
  "date": "2026-12-01",
  "ideas": [
   {
-   "name": "Regex Dojo",
-   "slug": "regex-dojo",
-   "pitch": "Bite-size regex puzzles with instant feedback, fully offline.",
-   "category": "developer-tools",
+   "name": "Focus Garden",
+   "slug": "focus-garden",
+   "pitch": "A calm focus timer that grows a tiny garden as you finish sessions.",
+   "category": "productivity",
    "platform": "web",
-   "audience": "developers",
+   "audience": "students and remote workers",
    "evidence": [
     "demo"
    ],
    "scores": {
-    "impact": 7.0,
+    "impact": 8.0,
     "feasibility": 9.0,
-    "novelty": 7.0,
-    "distribution": 8.0
+    "novelty": 6.0,
+    "distribution": 7.0
    },
-   "total": 7.7
+   "total": 7.65
   },
   {
    "name": "Unit Pal",

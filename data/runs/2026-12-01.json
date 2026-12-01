@@ -2,17 +2,19 @@
  "run": "2026-12-01",
  "record": {
   "date": "2026-12-01",
-  "name": "Regex Dojo",
-  "slug": "regex-dojo",
-  "pitch": "Bite-size regex puzzles with instant feedback, fully offline.",
-  "category": "developer-tools",
+  "name": "Focus Garden",
+  "slug": "focus-garden",
+  "pitch": "A calm focus timer that grows a tiny garden as you finish sessions.",
+  "category": "productivity",
   "platform": "web",
-  "score": 7.7,
+  "score": 7.65,
   "tasks": 22,
   "design": [
-   "precision-dense",
-   "speed-keyboard"
+   "merchant-utility",
+   "adaptive-material"
   ],
+  "apis": [],
+  "api_issues": [],
   "design_audit": {
    "remaining": 0,
    "notes": []
@@ -38,7 +40,7 @@
   "status": "completed",
   "cost_usd": 0.0,
   "demo": true,
-  "finished": "2026-12-01T00:27:14Z"
+  "finished": "2026-12-01T00:35:23Z"
  },
  "tasks": [
   {
@@ -50,7 +52,7 @@
    "parent": null,
    "stage": "discover",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:11Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "discover-res-github-trending-scout",
@@ -61,7 +63,7 @@
    "parent": null,
    "stage": "discover",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:11Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "discover-res-reddit-pain-scout",
@@ -72,7 +74,7 @@
    "parent": null,
    "stage": "discover",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:11Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "rank",
@@ -83,7 +85,7 @@
    "parent": null,
    "stage": "rank",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:11Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T1",
@@ -94,7 +96,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T1.1",
@@ -105,7 +107,7 @@
    "parent": "T1",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T1.2",
@@ -116,7 +118,7 @@
    "parent": "T1",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T2",
@@ -127,7 +129,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T2.1",
@@ -138,7 +140,7 @@
    "parent": "T2",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T2.2",
@@ -149,7 +151,7 @@
    "parent": "T2",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T3",
@@ -160,7 +162,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T3.1",
@@ -171,7 +173,7 @@
    "parent": "T3",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T3.2",
@@ -182,7 +184,7 @@
    "parent": "T3",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   },
   {
    "id": "T4",
@@ -193,7 +195,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:22Z"
   },
   {
    "id": "T4.1",
@@ -204,7 +206,7 @@
    "parent": "T4",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:22Z"
   },
   {
    "id": "T4.2",
@@ -215,7 +217,7 @@
    "parent": "T4",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:22Z"
   },
   {
    "id": "T5",
@@ -226,7 +228,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "T5.1",
@@ -237,7 +239,7 @@
    "parent": "T5",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "T5.2",
@@ -248,7 +250,7 @@
    "parent": "T5",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "T6",
@@ -259,7 +261,7 @@
    "parent": null,
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "T6.1",
@@ -270,7 +272,7 @@
    "parent": "T6",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "T6.2",
@@ -281,18 +283,18 @@
    "parent": "T6",
    "stage": "plan",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:13Z"
+   "updated": "2026-12-01T00:35:23Z"
   },
   {
    "id": "design-formula",
-   "title": "Select design formulas: Precision and Craft, Speed and Focus",
+   "title": "Select design formulas: Everyday Utility, Adaptive Material",
    "division": "des",
    "assignee": "des-formula-selector",
    "status": "done",
    "parent": null,
    "stage": "design",
    "run": "2026-12-01",
-   "updated": "2026-12-01T00:27:12Z"
+   "updated": "2026-12-01T00:35:21Z"
   }
  ],
  "stages": [
@@ -300,88 +302,96 @@
    "name": "discover",
    "owner": "c-cro",
    "status": "done",
-   "started": "2026-12-01T00:27:11Z",
-   "ended": "2026-12-01T00:27:11Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
    "note": ""
   },
   {
    "name": "rank",
    "owner": "res-idea-ranking-panel-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:11Z",
-   "ended": "2026-12-01T00:27:11Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
    "note": ""
   },
   {
    "name": "decide",
    "owner": "ceo",
    "status": "done",
-   "started": "2026-12-01T00:27:11Z",
-   "ended": "2026-12-01T00:27:11Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
    "note": ""
   },
   {
    "name": "plan",
    "owner": "prg-task-dispatch-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:11Z",
-   "ended": "2026-12-01T00:27:12Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
    "note": ""
   },
   {
    "name": "design",
    "owner": "des-ui-design-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:12Z",
-   "ended": "2026-12-01T00:27:12Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
    "note": ""
   },
   {
    "name": "build",
    "owner": "fe-web-frontend-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:12Z",
-   "ended": "2026-12-01T00:27:12Z",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:21Z",
+   "note": ""
+  },
+  {
+   "name": "api-check",
+   "owner": "be-integration-lead",
+   "status": "done",
+   "started": "2026-12-01T00:35:21Z",
+   "ended": "2026-12-01T00:35:22Z",
    "note": ""
   },
   {
    "name": "design-review",
    "owner": "des-ui-finish-gate-reviewer",
    "status": "done",
-   "started": "2026-12-01T00:27:12Z",
-   "ended": "2026-12-01T00:27:12Z",
+   "started": "2026-12-01T00:35:22Z",
+   "ended": "2026-12-01T00:35:22Z",
    "note": ""
   },
   {
    "name": "test",
    "owner": "qa-test-automation-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:12Z",
-   "ended": "2026-12-01T00:27:13Z",
+   "started": "2026-12-01T00:35:22Z",
+   "ended": "2026-12-01T00:35:22Z",
    "note": ""
   },
   {
    "name": "security",
    "owner": "c-ciso",
    "status": "done",
-   "started": "2026-12-01T00:27:13Z",
-   "ended": "2026-12-01T00:27:13Z",
+   "started": "2026-12-01T00:35:22Z",
+   "ended": "2026-12-01T00:35:23Z",
    "note": ""
   },
   {
    "name": "marketing",
    "owner": "mkt-content-marketing-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:13Z",
-   "ended": "2026-12-01T00:27:13Z",
+   "started": "2026-12-01T00:35:23Z",
+   "ended": "2026-12-01T00:35:23Z",
    "note": ""
   },
   {
    "name": "publish",
    "owner": "rel-release-management-lead",
    "status": "done",
-   "started": "2026-12-01T00:27:14Z",
-   "ended": "2026-12-01T00:27:14Z",
+   "started": "2026-12-01T00:35:23Z",
+   "ended": "2026-12-01T00:35:23Z",
    "note": ""
   }
  ]

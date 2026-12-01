@@ -12,7 +12,7 @@
   <a href="https://github.com/ArjunKheni/autonomous-software-agency/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ArjunKheni/autonomous-software-agency?style=social"></a>
 </p>
 
-<h3 align="center">An AI software agency you can watch work, live.<br>It finds an idea, designs it, builds it, tries to break it, markets it and ships one project every day.</h3>
+<h3 align="center">AI agents that are held accountable.<br>An agency that ships one secure project a day, and <u>fires and replaces any agent that keeps making mistakes</u>.</h3>
 
 <p align="center">
   <a href="#try-it-in-60-seconds">Quick start</a> &middot;
@@ -25,6 +25,21 @@
 <p align="center">
   <img src="docs/assets/screens/overview.jpg" alt="The desktop app showing today's pipeline, agents and AI provider health" width="100%">
 </p>
+
+## The core idea: agents are accountable
+
+<p align="center"><img src="docs/assets/performance-loop.svg" alt="Works, scorecard, probation, fired, hired" width="100%"></p>
+
+Most agent projects retry a failing prompt forever. Here **every agent has a scorecard**:
+
+- Mistakes are attributed to the role that made them (a leaked key, failing tests, an insecure app, a missing deliverable...).
+- **2 bad runs in a row: probation. 3 in a row, or one critical failure: fired.**
+- The fired agent is archived and a **new agent is hired for the same role**, inheriting lessons from its predecessor's failures. The next run is done by the successor automatically.
+- Safe by design: lessons come from a **fixed table, never model text**; executives are protected (a human decides); at most 2 hires per run; everything is public and in git history; `AGENCY_HR=off` turns it off.
+
+<p align="center"><img src="docs/assets/screens/accountability.jpg" alt="Team accountability panel: watch list, probation, fired and hired agents" width="100%"></p>
+
+Proven by an end-to-end test that runs the real pipeline through probation, firing, hiring and the successor's first run. Details: [docs/HIRE-AND-FIRE.md](docs/HIRE-AND-FIRE.md).
 
 ## Why this exists
 
@@ -71,6 +86,16 @@ export GEMINI_API_KEY=...        # add more keys and it fails over between them
 python3 -m orchestrator.run_daily --backend auto --publish none
 ```
 
+## Use the agents in your own project
+
+You do not have to run the agency. Install a team into the app you are building and ask for agents by name:
+
+```bash
+node scripts/install.js --list presets        # web-app, mobile-app, api-service, game, security-review, launch-growth, ai-app
+node scripts/install.js --tool claude-code --team web-app --dest ~/code/my-app --guide
+```
+Then, in Claude Code (or Cursor, Copilot, Gemini CLI and 11 more): *"Use the `fe-web-frontend-lead` agent to plan the work for a settings page, then hand tasks to the right specialists."* The desktop app's **Install** tab does the same with a folder picker. Uninstall is safe and keeps files you edited. Full guide: [docs/USE-IN-YOUR-PROJECT.md](docs/USE-IN-YOUR-PROJECT.md).
+
 ## Desktop app
 
 <p align="center">
@@ -86,9 +111,10 @@ A native app for macOS, Windows and Linux with real translucent window materials
 
 | | |
 |---|---|
+| **Accountability** | `orchestrator/hr.py`: scorecards, three strikes, fire and hire, fixed lessons. [Docs](docs/HIRE-AND-FIRE.md) |
 | **Agents** | `.claude/agents/`: 749 roles with identity, workflow, deliverables, metrics and safety rules. No agent has a shell. [Docs](docs/AGENTS.md) |
 | **Skills** | `skills/`: 2,071 skills, each with a self-test CI runs. [Catalog](docs/SKILL-CATALOG.md) |
-| **Pipeline** | `orchestrator/`: discover, rank, decide, plan, design, build, api-check, design-review, test, security, marketing, publish. [Docs](docs/PIPELINE.md) |
+| **Pipeline** | `orchestrator/`: discover, rank, decide, plan, design, build, api-check, design-review, test, security, marketing, publish, team-review. [Docs](docs/PIPELINE.md) |
 | **Provider router** | Claude, Gemini, OpenRouter, Groq, Mistral, Cerebras, GitHub Models, Ollama with automatic failover. [Docs](docs/PROVIDERS.md) |
 | **Design formulas** | 14 formulas distilled from public design systems into original, WCAG-AA-checked tokens. [Docs](docs/DESIGN-FORMULAS.md) |
 | **Public APIs** | 2,425 APIs from [public-apis](https://github.com/public-apis/public-apis); static apps only get no-key, HTTPS, CORS ones. [Docs](docs/PUBLIC-APIS.md) |
@@ -107,7 +133,7 @@ Add one provider key as a repository secret, enable Pages (source: GitHub Action
 
 ## Honest limitations
 
-- Agents are role prompts driven by one pipeline, not hundreds of simultaneous processes.
+- Agents are role prompts driven by one pipeline, not hundreds of simultaneous processes. Accountability is per role invoked, so a weak AI provider can make a good role look bad.
 - Free models are weaker and rate limited, so some days a project may be blocked rather than published. That is the gates working.
 - "Hacking" means automated self-testing of the generated app on localhost. It is not a professional pentest.
 - Store release needs your own developer accounts and a human approver; the Android and iOS workflows are templates not yet run end to end.

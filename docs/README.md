@@ -2,6 +2,8 @@
 
 | Guide | What you will learn |
 |---|---|
+| [Hire and fire](HIRE-AND-FIRE.md) | **The core idea:** accountable agents; repeat offenders are fired and replaced ([mistake codes](HR-REFERENCE.md)) |
+| [Use the agents in your project](USE-IN-YOUR-PROJECT.md) | Install a team into your own app and work with it ([presets](TEAM-PRESETS.md)) |
 | [Getting started](GETTING-STARTED.md) | Run everything in minutes, with or without an AI key |
 | [Architecture](ARCHITECTURE.md) | How the pieces fit together |
 | [Agents](AGENTS.md) | The hierarchy, what is inside an agent, how delegation works ([all divisions](AGENT-DIVISIONS.md)) |

@@ -86,8 +86,8 @@ body += ('<text x="168" y="92" font-family="%s" font-size="19" font-weight="700"
          '<text x="168" y="128" font-family="%s" font-size="19" fill="#c4c8e6">an AI agency you can watch work, live</text>' % (FONT, FONT))
 body += ('<text x="64" y="218" font-family="%s" font-size="62" font-weight="800" fill="#ffffff">Autonomous <tspan fill="url(#ac)">Software</tspan></text>'
          '<text x="64" y="284" font-family="%s" font-size="62" font-weight="800" fill="#ffffff">Agency</text>' % (FONT, FONT))
-body += ('<text x="64" y="330" font-family="%s" font-size="22" fill="#d6d9f2">Finds, designs, builds, hacks, markets and ships one project every day.</text>' % FONT)
-body += chips(64, 346, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("14", "design formulas"), ("free", "AI failover")])
+body += ('<text x="64" y="330" font-family="%s" font-size="22" fill="#d6d9f2">Ships one secure project a day. Agents that keep failing get fired and replaced.</text>' % FONT)
+body += chips(64, 350, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("3", "strikes"), ("free", "AI failover")])
 body += graph(1030, 54)
 open(OUT / "banner.svg", "w").write(svg(W, H, body, "Autonomous Software Agency: %d AI agents, %s self-tested skills" % (N_AGENTS, "{:,}".format(SK))))
 
@@ -101,31 +101,31 @@ body += ('<text x="196" y="112" font-family="%s" font-size="22" font-weight="700
 body += ('<text x="80" y="290" font-family="%s" font-size="84" font-weight="800" fill="#fff">Autonomous</text>'
          '<text x="80" y="380" font-family="%s" font-size="84" font-weight="800" fill="url(#ac)">Software Agency</text>' % (FONT, FONT))
 body += ('<text x="80" y="440" font-family="%s" font-size="30" fill="#d6d9f2">%d AI specialists that ship a secure project every day.</text>' % (FONT, N_AGENTS))
-body += ('<text x="80" y="482" font-family="%s" font-size="30" fill="#d6d9f2">Free-AI failover &#183; live dashboard &#183; desktop app.</text>' % FONT)
-body += chips(80, 520, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("0", "keys in repo")])
+body += ('<text x="80" y="482" font-family="%s" font-size="30" fill="#d6d9f2">Fail three times and you are fired and replaced.</text>' % FONT)
+body += chips(80, 520, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("3", "strikes"), ("0", "keys in repo")])
 body += ('<text x="80" y="610" font-family="%s" font-size="22" fill="#8c91b8">github.com/ArjunKheni/autonomous-software-agency</text>' % MONO)
 body += graph(1000, 100, 1.15)
 open(OUT / "social-preview.svg", "w").write(svg(W, H, body, "Autonomous Software Agency"))
 
 # ---------------------------------------------------------------- pipeline
-STAGES = ["discover", "rank", "decide", "plan", "design", "build", "api-check", "design-review", "test", "security", "marketing", "publish"]
-OWN = ["scouts", "ranking panel", "CEO", "task dispatch", "UI design", "engineering", "integration", "finish gate", "QA", "AppSec + self-hack", "content", "release"]
+STAGES = ["discover", "rank", "decide", "plan", "design", "build", "api-check", "design-review", "test", "security", "marketing", "publish", "team-review"]
+OWN = ["scouts", "ranking panel", "CEO", "task dispatch", "UI design", "engineering", "integration", "finish gate", "QA", "AppSec + self-hack", "content", "release", "hire / fire"]
 W, H = 1280, 360
-cx = [130 + i * 204 for i in range(6)]
-pos = [(cx[i], 110) for i in range(6)] + [(cx[5 - i], 260) for i in range(6)]
+cx = [100 + i * 180 for i in range(7)]
+pos = [(cx[i], 110) for i in range(7)] + [(cx[6 - i], 260) for i in range(6)]
 body = '<rect width="%d" height="%d" rx="18" fill="url(#bg)"/>' % (W, H)
-path = "M%d,110 H%d C%d,110 %d,260 %d,260 H%d" % (cx[0], cx[5], cx[5] + 110, cx[5] + 110, cx[5], cx[0])
+path = "M%d,110 H%d C%d,110 %d,260 %d,260 H%d" % (cx[0], cx[6], cx[6] + 100, cx[6] + 100, cx[6], cx[1])
 body += '<path d="%s" fill="none" stroke="url(#ac)" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.4s" repeatCount="indefinite"/></path>' % path
 for i, (x, y) in enumerate(pos):
-    body += ('<g><rect x="%d" y="%d" width="170" height="70" rx="14" fill="#14162b" stroke="#8a8dff" stroke-width="2" stroke-opacity=".25">'
-             '<animate attributeName="stroke-opacity" dur="12s" begin="%ds" repeatCount="indefinite" keyTimes="0;0.02;0.09;0.12;1" values=".25;1;1;.25;.25"/></rect>'
+    body += ('<g><rect x="%d" y="%d" width="158" height="70" rx="14" fill="#14162b" stroke="#8a8dff" stroke-width="2" stroke-opacity=".25">'
+             '<animate attributeName="stroke-opacity" dur="13s" begin="%ds" repeatCount="indefinite" keyTimes="0;0.02;0.08;0.11;1" values=".25;1;1;.25;.25"/></rect>'
              '<text x="%d" y="%d" font-family="%s" font-size="12" fill="#8c91b8" text-anchor="middle">%02d</text>'
              '<text x="%d" y="%d" font-family="%s" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">%s</text>'
              '<text x="%d" y="%d" font-family="%s" font-size="13" fill="#9aa0ff" text-anchor="middle">%s</text></g>'
-             % (x - 85, y - 35, i, x, y - 14, MONO, i + 1, x, y + 8, FONT, STAGES[i], x, y + 26, FONT, OWN[i]))
-body += '<g><circle r="17" fill="#fff" opacity=".22"/><circle r="8" fill="#fff"/><animateMotion dur="12s" repeatCount="indefinite" path="%s"/></g>' % path
+             % (x - 79, y - 35, i, x, y - 14, MONO, i + 1, x, y + 8, FONT, STAGES[i], x, y + 26, FONT, OWN[i]))
+body += '<g><circle r="17" fill="#fff" opacity=".22"/><circle r="8" fill="#fff"/><animateMotion dur="13s" repeatCount="indefinite" path="%s"/></g>' % path
 body += ('<text x="%d" y="38" font-family="%s" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">One project a day, gated at every step</text>'
-         '<text x="%d" y="328" font-family="%s" font-size="14" fill="#8c91b8" text-anchor="middle">tests must pass &#183; no high/critical findings &#183; secret scan clean &#183; honest drafts only &#8212; otherwise nothing ships</text>' % (W // 2, FONT, W // 2, FONT))
+         '<text x="%d" y="328" font-family="%s" font-size="14" fill="#8c91b8" text-anchor="middle">tests must pass &#183; no high/critical findings &#183; secret scan clean &#8212; otherwise nothing ships. Then the team is reviewed: repeat offenders are fired and replaced.</text>' % (W // 2, FONT, W // 2, FONT))
 open(OUT / "pipeline.svg", "w").write(svg(W, H, body, "Daily pipeline: discover, rank, decide, plan, design, build, api-check, design-review, test, security, marketing, publish"))
 
 # ---------------------------------------------------------------- failover

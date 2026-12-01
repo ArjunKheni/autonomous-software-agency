@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('agency', {
   readAgent: inv('agent:read'),
   pickFolder: inv('dialog:folder'),
   install: inv('agents:install'),
+  presets: inv('agents:presets'),
   keysStatus: inv('keys:status'),
   keySet: inv('keys:set'),
   keyDelete: inv('keys:delete'),

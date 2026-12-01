@@ -78,7 +78,7 @@ def publish(project: Path, meta: dict, security: dict, mode: str, date: str):
     final_scan(project)
     slug = meta["slug"]
     if mode == "folder":
-        dest = ROOT / "projects" / ("%s-%s" % (date, slug))
+        dest = Path(os.environ.get("AGENCY_DATA_ROOT") or ROOT) / "projects" / ("%s-%s" % (date, slug))
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(project, dest, ignore=SKIP)

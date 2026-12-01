@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 IDEAS = [
@@ -15,7 +16,28 @@ def _idea(ctx):
     return ctx.get("idea") or IDEAS[0]
 
 
+SERVER_XSS = """import http.server, os, urllib.parse
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("q", [""])[0]
+        body = ("<html><body><h1>Search</h1>" + q + "</body></html>").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+http.server.HTTPServer((os.environ.get("HOST", "127.0.0.1"), int(os.environ["PORT"])), H).serve_forever()
+"""
+
+
 def respond(stage, prompt, cwd: Path, ctx):
+    scenario = os.environ.get("MOCK_SCENARIO", "good")
     if stage == "scout":
         return "```json\n%s\n```" % json.dumps({"ideas": IDEAS})
     if stage == "rank":
@@ -46,7 +68,21 @@ def respond(stage, prompt, cwd: Path, ctx):
         (cwd / "style.css").write_text(".wrap { max-width: 40rem; margin: 0 auto; padding: var(--space-8) var(--space-4); }\nh1 { font-size: var(--text-2xl); line-height: 1.15; }\n", encoding="utf-8")
         (cwd / "package.json").write_text(json.dumps({"name": i["slug"], "version": "0.1.0", "private": True, "scripts": {"test": "node --test"}}, indent=2) + "\n")
         (cwd / "agency.json").write_text(json.dumps({"name": i["name"], "slug": i["slug"], "description": i["pitch"], "type": "static", "platform": i["platform"], "category": i["category"], "apis": []}, indent=2) + "\n")
+        meta = json.loads((cwd / "agency.json").read_text())
+        if scenario == "xss":
+            (cwd / "server.py").write_text(SERVER_XSS)
+            meta.update(type="python", start="python3 server.py")
+        elif scenario == "secret":
+            (cwd / "config.js").write_text("module.exports = { key: '" + "sk-" + "ant-" + "Zq8Lm2Vx9TnR4bYc7WdH3sKp" + "' };\n")
+        elif scenario == "keyed-api":
+            from . import apis
+            keyed = next((a["name"] for a in apis.load() if a["auth"] == "apiKey" and a["https"]), "")
+            meta["apis"] = [keyed]
+        (cwd / "agency.json").write_text(json.dumps(meta, indent=2) + "\n")
         return "Built static app (demo)."
+    if stage == "tests" and scenario == "failing-tests":
+        (cwd / "app.test.js").write_text("const test = require('node:test');\nconst assert = require('node:assert');\ntest('this must fail', () => { assert.strictEqual(1 + 1, 3); });\n")
+        return "Wrote tests."
     if stage == "tests":
         (cwd / "app.test.js").write_text(
             "const test = require('node:test');\nconst assert = require('node:assert');\nconst fs = require('fs');\n"

@@ -30,8 +30,8 @@
     return null;
   }
   async function refresh() {
-    const [state, tasks, projects, org, events, formulas, providers, skillsIdx] = await Promise.all([load('state.json'), load('tasks.json'), load('projects.json'), load('org.json'), load('events.jsonl', true), load('formulas.json'), load('providers.json'), load('skills-index.json')]);
-    S.data = { providers, state, org, skills: (skillsIdx && skillsIdx.skills) || [], skillTotal: skillsIdx ? skillsIdx.total : 0, tasks: (tasks && tasks.tasks) || [], projects: (projects && projects.projects) || [], formulas: (formulas && formulas.formulas) || [],
+    const [state, tasks, projects, org, events, formulas, providers, skillsIdx, perf] = await Promise.all([load('state.json'), load('tasks.json'), load('projects.json'), load('org.json'), load('events.jsonl', true), load('formulas.json'), load('providers.json'), load('skills-index.json'), load('performance.json')]);
+    S.data = { perf, providers, state, org, skills: (skillsIdx && skillsIdx.skills) || [], skillTotal: skillsIdx ? skillsIdx.total : 0, tasks: (tasks && tasks.tasks) || [], projects: (projects && projects.projects) || [], formulas: (formulas && formulas.formulas) || [],
       events: (events || '').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean) };
     const on = state && state.status === 'running';
     $('#updated').textContent = ''; $('#live').title = state ? 'updated ' + ago(state.updated) : '';
@@ -63,22 +63,24 @@
   let pmEv = null, pmRaf = 0;
   document.addEventListener('pointermove', (e) => { pmEv = e; if (pmRaf) return; pmRaf = requestAnimationFrame(() => { pmRaf = 0; const c = pmEv.target.closest && pmEv.target.closest('.card.lift, .hero'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (pmEv.clientX - r.left) + 'px'); c.style.setProperty('--my', (pmEv.clientY - r.top) + 'px'); }); }, { passive: true });
   // Animated images only run while on screen (keeps the Guide tab smooth).
-  let figObs = null;
+  let figObs = null, ioFired = false;
   function observeFigures(root) {
-    const imgs = root.querySelectorAll('img[data-src]'); if (!imgs.length) return;
-    if (!figObs) figObs = new IntersectionObserver((es) => es.forEach((en) => { const i = en.target; if (en.isIntersecting) { if (!i.getAttribute('src')) i.src = i.dataset.src; } else if (i.getAttribute('src')) i.removeAttribute('src'); }), { rootMargin: '120px' });
-    imgs.forEach((i) => figObs.observe(i));
+    const imgs = [...root.querySelectorAll('img[data-src]')]; if (!imgs.length) return;
+    const load = (i) => { if (!i.getAttribute('src')) i.src = i.dataset.src; };
+    if (!figObs) figObs = new IntersectionObserver((es) => { ioFired = true; es.forEach((en) => { const i = en.target; if (en.isIntersecting) load(i); else if (i.getAttribute('src')) i.removeAttribute('src'); }); }, { rootMargin: '120px' });
+    // Never depend on the observer alone: anything already on screen loads now, and if the observer is silent (hidden window) load everything.
+    imgs.forEach((i) => { figObs.observe(i); const r = i.getBoundingClientRect(); if (r.top < innerHeight + 120 && r.bottom > -120) load(i); });
+    setTimeout(() => { if (!ioFired) imgs.forEach(load); }, 700);
   }
-
   // ---------- components
   const stat = (n, label, pct) => h('div', { class: 'card stat reveal' }, h('b', { 'data-count': String(n) }, '0'), h('span', {}, label), pct != null ? h('div', { class: 'bar2' }, h('i', { 'data-w': Math.max(4, Math.min(100, pct)) + '%' })) : null);
-  const STAGE_NAMES = ['discover', 'rank', 'decide', 'plan', 'design', 'build', 'api-check', 'design-review', 'test', 'security', 'marketing', 'publish'];
+  const STAGE_NAMES = ['discover', 'rank', 'decide', 'plan', 'design', 'build', 'api-check', 'design-review', 'test', 'security', 'marketing', 'publish', 'team-review'];
   function tracker(st) {
     const by = {}; ((st && st.stages) || []).forEach((s) => { by[s.name] = s; });
     const done = STAGE_NAMES.filter((n) => by[n] && by[n].status === 'done').length;
     const run = STAGE_NAMES.findIndex((n) => by[n] && by[n].status === 'running');
     const prog = run >= 0 ? run : done;
-    const el = h('div', { class: 'track' }, h('i', { class: 'fill', 'data-w': 'calc(' + (prog / 11 * 100) + '% - ' + (prog / 11 * 80) + 'px)' }),
+    const el = h('div', { class: 'track' }, h('i', { class: 'fill', 'data-w': 'calc(' + (prog / (STAGE_NAMES.length - 1) * 100) + '% - ' + (prog / (STAGE_NAMES.length - 1) * 80) + 'px)' }),
       STAGE_NAMES.map((n) => { const s = by[n]; return h('div', { class: 'step ' + (s ? s.status : '') }, h('div', { class: 'dot' }), h('b', {}, n), s && s.owner ? h('span', { title: s.owner }, s.owner.replace(/^(c-|[a-z]+-)/, '').replace(/-/g, ' ')) : h('span', {}, 'pending')); }));
     return el;
   }
@@ -87,6 +89,17 @@
     const mx = Math.max(1, ...p.providers.map((x) => x.calls));
     return h('div', { class: 'card reveal' }, h('h2', {}, 'AI providers'), h('p', { class: 'muted', style: 'margin:-6px 0 8px' }, 'Auto-failover (' + p.strategy + '). A provider that runs out of quota hands the task to the next.'),
       p.providers.map((x) => h('div', { class: 'prov ' + x.status }, h('i', { class: 'st' }), h('span', { class: 'nm' }, x.label), x.calls ? h('span', { class: 'tag' }, x.calls + ' calls') : null, h('span', { class: 'pill ' + (x.status === 'active' ? 'ok' : x.status === 'exhausted' || x.status === 'dead' ? 'bad' : x.status === 'cooldown' ? 'warn' : '') }, x.status))));
+  }
+  const HRL = { fired: ['Fired', 'bad'], hired: ['Hired', 'ok'], probation: ['Probation', 'warn'], 'needs-human': ['Human decision', 'warn'], cleared: ['Back on track', 'ok'], deferred: ['Queued', 'warn'] };
+  function hrPanel(perf) {
+    const cards = perf ? Object.entries(perf.agents) : [], hist = perf ? perf.history.slice(-6).reverse() : [];
+    const n = (st) => cards.filter(([, c]) => c.status === st).length;
+    const worst = cards.filter(([, c]) => c.status !== 'fired').sort((a, b) => a[1].score - b[1].score).slice(0, 3);
+    return h('div', { class: 'card reveal' }, h('h2', { style: 'margin-bottom:4px' }, 'Team accountability'),
+      h('p', { class: 'muted', style: 'margin:0 0 12px' }, 'Every agent has a scorecard. Mistakes put an agent on probation; three bad runs in a row, or one critical failure, and it is fired and replaced by a new hire who inherits the lessons.'),
+      h('div', { class: 'hrstats' }, [['On the job', n('active')], ['Probation', n('probation')], ['Fired and replaced', n('fired')]].map(([l, v]) => h('div', { class: 'hrstat' }, h('b', {}, String(v)), h('span', {}, l)))),
+      worst.length ? h('div', { style: 'margin:12px 0 4px' }, h('span', { class: 'muted', style: 'font-size:.78rem;letter-spacing:.08em;text-transform:uppercase' }, 'Watch list'), worst.map(([id, c]) => h('div', { class: 'prov' }, h('i', { class: 'st', style: 'background:' + (c.score >= 85 ? 'var(--ok)' : c.score >= 60 ? 'var(--warn)' : 'var(--bad)') }), h('span', { class: 'nm' }, c.title), h('span', { class: 'tag' }, 'score ' + c.score), h('span', { class: 'pill ' + (c.status === 'probation' ? 'warn' : 'ok') }, c.status)))) : null,
+      hist.length ? h('div', { style: 'margin-top:12px' }, h('span', { class: 'muted', style: 'font-size:.78rem;letter-spacing:.08em;text-transform:uppercase' }, 'Recent changes'), hist.map((e) => { const [lab, cls] = HRL[e.type] || [e.type, '']; return h('div', { class: 'prov' }, h('span', { class: 'pill ' + cls }, lab), h('span', { class: 'nm' }, e.title + (e.replacement ? ' → ' + e.replacement.replace(/^.*-(g\d+)$/, '$1') : '')), h('span', { class: 'tag' }, e.reason || '')); })) : h('p', { class: 'muted' }, 'No changes yet. Everyone is performing.'));
   }
   function projectCard(p, i) {
     const sec = p.security || {}, c = sec.counts || {}, F = Object.fromEntries((S.data.formulas || []).map((f) => [f.id, f]));
@@ -113,17 +126,34 @@
       h('div', { class: 'card reveal' }, h('h2', {}, 'Today\'s pipeline'), tracker(st)),
       h('div', { class: 'grid g2' }, providersPanel(d.providers),
         h('div', { class: 'card reveal' }, h('h2', {}, 'Latest activity'), h('div', { class: 'feed', style: 'padding:0;max-height:300px' }, d.events.slice(-7).reverse().map((e, i) => h('div', { style: '--i:' + i }, h('span', { class: 'muted' }, (e.t || '').slice(11, 19) + ' '), h('b', { class: e.level === 'warn' ? 'warn' : e.level === 'error' ? 'bad' : '' }, e.agent), ' ' + e.msg))))),
+      hrPanel(d.perf),
       last ? h('div', {}, h('h2', { style: 'margin:8px 4px 12px' }, 'Latest project'), projectCard(last)) : null);
   };
-  const FIGH = { architecture: 600, 'agent-delegation': 560, 'agent-anatomy': 640, pipeline: 360, 'skill-lifecycle': 470, 'skills-library': 562, failover: 330, 'design-formulas': 560, 'public-apis': 470, 'security-flow': 520, 'workflow-jobs': 400, 'dashboard-data': 380 };
-  const FIGS = [['architecture', 'The whole system', 'Inputs, orchestrator, workforce, gates and outputs.'], ['agent-delegation', 'How a task flows through the agents', 'The CEO sets the mission; leads split work by role; specialists hand results back up.'],
+  const FIGH = { 'performance-loop': 520, architecture: 600, 'agent-delegation': 560, 'agent-anatomy': 640, pipeline: 360, 'skill-lifecycle': 470, 'skills-library': 562, failover: 330, 'design-formulas': 560, 'public-apis': 470, 'security-flow': 520, 'workflow-jobs': 400, 'dashboard-data': 380 };
+  const FIGS = [['performance-loop', 'The core idea: hire and fire', 'Every agent is scored. Repeat offenders are fired and replaced by a new hire who inherits fixed lessons.'], ['architecture', 'The whole system', 'Inputs, orchestrator, workforce, gates and outputs.'], ['agent-delegation', 'How a task flows through the agents', 'The CEO sets the mission; leads split work by role; specialists hand results back up.'],
     ['agent-anatomy', 'What is inside an agent', 'Identity, mission, workflow, safety rules and a hand-off format, with least-privilege tools.'], ['pipeline', 'The daily pipeline', 'Twelve gated stages; if a gate fails, nothing ships.'],
     ['skill-lifecycle', 'How a skill works', 'Search, pick, run, prove. No self-test means it cannot be registered.'], ['skills-library', 'The skill library', 'Every family, every one self-tested.'],
     ['failover', 'Free-AI failover', 'When a provider runs out of quota mid-task, the same task continues on the next.'], ['design-formulas', 'Design formulas', 'Principles from leading products turned into original, accessibility-checked tokens.'],
     ['public-apis', 'Public APIs', 'Static apps only use APIs that need no key and allow browsers.'], ['security-flow', 'How keys stay private', 'Scrubbed environments, no shell for agents, redaction and a secret scan.'],
     ['workflow-jobs', 'Daily workflow', 'Secrets and write access never meet in the same job.'], ['dashboard-data', 'How you see it', 'Every stage writes redacted data this app reads.']];
-  T.how = () => h('div', { class: 'grid g2' }, FIGS.map(([n, t, c]) => h('figure', { class: 'card figure lift reveal', style: 'margin:0' }, h('h3', {}, t),
-    h('img', { 'data-src': 'assets/' + n + '.svg', alt: t, style: '--ar:1280 / ' + (FIGH[n] || 480), onerror: (e) => { if (!e.target.dataset.f) { e.target.dataset.f = 1; e.target.dataset.src = '../docs/assets/' + n + '.svg'; e.target.src = e.target.dataset.src; } } }), h('figcaption', {}, c))));
+  const REPO = 'https://github.com/ArjunKheni/autonomous-software-agency';
+  const DOCS = [['Hire and fire (core idea)', 'HIRE-AND-FIRE'], ['Use agents in your project', 'USE-IN-YOUR-PROJECT'], ['Getting started', 'GETTING-STARTED'], ['Architecture', 'ARCHITECTURE'], ['Agents', 'AGENTS'], ['Skills', 'SKILLS'], ['Daily pipeline', 'PIPELINE'], ['AI providers', 'PROVIDERS'], ['Design formulas', 'DESIGN-FORMULAS'], ['Public APIs', 'PUBLIC-APIS'], ['Desktop app', 'DESKTOP-APP'], ['Dashboard', 'DASHBOARD'], ['GitHub Actions', 'GITHUB-ACTIONS'], ['Store release', 'STORE-RELEASE'], ['Security model', 'SECURITY-MODEL'], ['FAQ', 'FAQ'], ['Troubleshooting', 'TROUBLESHOOTING']];
+  function openGuide(i) {
+    let idx = i, prevFocus = document.activeElement;
+    const img = h('img', { alt: '' }), title = h('h3', {}), cap = h('p', {}), count = h('span', { class: 'count' });
+    const show = (n) => { idx = (n + FIGS.length) % FIGS.length; const f = FIGS[idx]; title.textContent = f[1]; cap.textContent = f[2]; count.textContent = (idx + 1) + ' / ' + FIGS.length; img.alt = f[1]; img.dataset.f = ''; img.onerror = () => { if (!img.dataset.f) { img.dataset.f = 1; img.src = '../docs/assets/' + f[0] + '.svg'; } }; img.src = 'assets/' + f[0] + '.svg'; };
+    const close = () => { document.removeEventListener('keydown', key, true); lb.remove(); if (prevFocus && prevFocus.focus) prevFocus.focus(); };
+    const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); } };
+    const closeBtn = h('button', { class: 'ghost', type: 'button', 'aria-label': 'Close guide', onclick: close }, 'Close');
+    const lb = h('div', { class: 'lb', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guide', onclick: (e) => { if (e.target === lb) close(); } },
+      h('div', { class: 'panel' }, h('div', { class: 'top2' }, h('div', {}, title, cap), h('div', { class: 'ctl' }, count, h('button', { class: 'ghost', type: 'button', 'aria-label': 'Previous guide', onclick: () => show(idx - 1) }, '\u2190'), h('button', { class: 'ghost', type: 'button', 'aria-label': 'Next guide', onclick: () => show(idx + 1) }, '\u2192'), closeBtn)), img));
+    document.body.append(lb); document.addEventListener('keydown', key, true); show(idx); closeBtn.focus();
+  }
+  T.how = () => h('div', { class: 'grid' },
+    h('div', { class: 'card reveal' }, h('h2', { style: 'margin-bottom:2px' }, 'Read the guides'), h('p', { class: 'muted', style: 'margin:0' }, 'Written documentation lives in the repository. Click a guide to read it in your browser.'),
+      h('div', { class: 'docs' }, DOCS.map(([t, f]) => h('a', { href: REPO + '/blob/main/docs/' + f + '.md', target: '_blank', rel: 'noopener noreferrer' }, t)))),
+    h('div', { class: 'grid g2' }, FIGS.map(([n, t, c], i) => h('figure', { class: 'card figure lift reveal', style: 'margin:0', tabindex: 0, role: 'button', 'aria-label': 'Open guide: ' + t, onclick: () => openGuide(i), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGuide(i); } } }, h('span', { class: 'open' }, 'Open full size'), h('h3', {}, t),
+      h('img', { 'data-src': 'assets/' + n + '.svg', alt: t, style: '--ar:1280 / ' + (FIGH[n] || 480), onerror: (e) => { if (!e.target.dataset.f) { e.target.dataset.f = 1; e.target.dataset.src = '../docs/assets/' + n + '.svg'; e.target.src = e.target.dataset.src; } } }), h('figcaption', {}, c)))));
   T.agents = () => {
     const org = S.data.org; if (!org) return h('p', { class: 'muted' }, 'Org data not available.');
     const q = S.filter.q.toLowerCase(), dv = S.filter.div;
@@ -136,6 +166,7 @@
       h('div', { class: 'grid g2' }, h('div', { class: 'card list reveal' }, h('div', { class: 'muted', style: 'padding:4px 12px' }, nf(list.length) + ' match'), list.slice(0, 300).map((a) => h('div', { class: 'row', role: 'button', tabindex: 0, 'aria-selected': a.id === S.sel, onclick: () => { S.sel = a.id; render(true); }, onkeydown: (e) => { if (e.key === 'Enter') { S.sel = a.id; render(true); } } }, h('b', {}, a.title), ' ', h('span', { class: 'muted' }, a.team + ' · L' + a.level)))),
         h('div', { class: 'card reveal' }, sel ? [h('h2', { style: 'margin-bottom:4px' }, sel.title), h('code', { class: 'muted' }, sel.id), h('p', {}, 'Responsible for: ' + sel.focus),
           h('p', { class: 'muted' }, org.divisions[sel.division].label + ' · ' + sel.team + ' · model ' + sel.model + ' · tools ' + sel.tools),
+          (() => { const c = S.data.perf && S.data.perf.agents[sel.id]; return c ? h('div', { style: 'margin:6px 0 10px' }, h('span', { class: 'pill ' + (c.status === 'probation' ? 'warn' : 'ok') }, c.status), h('span', { class: 'pill' }, 'score ' + c.score), h('span', { class: 'pill' }, c.ok_runs + '/' + c.runs + ' clean runs'), c.gen > 1 ? h('span', { class: 'pill' }, 'generation ' + c.gen) : null) : null; })(),
           h('h3', {}, 'Chain of command'), h('div', { class: 'chain' }, chain.concat([sel]).map((x, i, a) => [h('span', { class: 'pill' + (x === sel ? ' ok' : '') }, x.title), i < a.length - 1 ? h('span', { class: 'arrow' }, '›') : null])),
           reports.length ? [h('h3', {}, 'Leads ' + reports.length), h('div', { style: 'margin-top:8px' }, reports.slice(0, 40).map((r) => h('span', { class: 'pill' }, r.title)))] : null,
           window.AgencyExtra && window.AgencyExtra.agentActions ? window.AgencyExtra.agentActions(sel) : null] : h('p', { class: 'muted' }, 'Pick an agent to see its role and chain of command.'))));

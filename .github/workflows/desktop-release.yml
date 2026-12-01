@@ -19,12 +19,16 @@ jobs:
         with: { node-version: "20" }
       - run: npm ci
         working-directory: desktop
-      - run: npm run dist
+      - name: Build installers
         working-directory: desktop
+        shell: bash
         env:
-          # Optional code-signing secrets; builds are unsigned when absent.
+          # Optional code-signing secrets. Empty values must be unset, or the builder treats them as a path.
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; export CSC_IDENTITY_AUTO_DISCOVERY=false; echo "Building unsigned installers"; fi
+          npm run dist
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}

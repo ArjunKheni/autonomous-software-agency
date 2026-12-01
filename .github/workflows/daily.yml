@@ -78,6 +78,12 @@ jobs:
           path: |
             data
             projects
+            agency/hr_overrides.json
+            agency/retired
+            agency/ROSTER.md
+            divisions.json
+            .claude/agents
+          if-no-files-found: warn
           retention-days: 3
 
   # Job 2 has write access but NO secrets and executes no generated code: it only re-scans and commits.
@@ -99,12 +105,20 @@ jobs:
         run: |
           rsync -a incoming/data/ data/
           [ -d incoming/projects ] && rsync -a incoming/projects/ projects/ || true
+          # roster changes from the team review (fired agents archived, replacements hired)
+          [ -f incoming/agency/hr_overrides.json ] && mkdir -p agency && cp incoming/agency/hr_overrides.json agency/ || true
+          [ -d incoming/agency/retired ] && rsync -a incoming/agency/retired/ agency/retired/ || true
+          [ -f incoming/agency/ROSTER.md ] && cp incoming/agency/ROSTER.md agency/ROSTER.md || true
+          [ -f incoming/divisions.json ] && cp incoming/divisions.json divisions.json || true
+          [ -d incoming/.claude/agents ] && rsync -a --delete incoming/.claude/agents/ .claude/agents/ || true
           rm -rf incoming
           python3 -m orchestrator.secrets_guard scan data
           python3 -m orchestrator.secrets_guard scan projects
           git config user.name "agency-bot"
           git config user.email "agency-bot@users.noreply.github.com"
-          git add data projects
+          python3 agency/generate.py --check || python3 agency/generate.py
+          python3 scripts/lint.py
+          git add -A data projects agency .claude divisions.json
           git diff --cached --quiet || git commit -m "chore: daily agency run $(date -u +%F)"
           git push
 

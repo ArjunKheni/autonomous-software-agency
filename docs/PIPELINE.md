@@ -18,6 +18,7 @@
 | 10 | security | CISO | Secret scan, SAST, dependency audit, local attack probes, AI review | no high/critical |
 | 11 | marketing | content lead | README and launch **drafts** | |
 | 12 | publish | release lead | LICENSE, SECURITY.md, final secret scan, then publish | all gates passed |
+| 13 | team-review | agent performance lead | Update scorecards; probation, **fire and hire** per policy ([Hire and fire](HIRE-AND-FIRE.md)) | runs even when a stage blocked |
 
 ## Outputs (`data/`)
 `state.json` (stages), `tasks.json`, `events.jsonl`, `projects.json`, `providers.json`, `runs/<date>.json`, `runs/<date>-security.json`, `ideas/<date>.json`. All text is redacted.
@@ -32,3 +33,11 @@ A blocked run is recorded as `blocked` with the reason. Nothing is published. Ty
 - `folder`: copies into `projects/<date>-<slug>/` of this repo (uses the workflow's own token).
 - `repo`: creates a new public repo under the token owner's account (needs a fine-grained `PUBLISH_TOKEN`).
 - `none`: dry run.
+
+## Proof it works
+`tests/test_pipeline_e2e.py` runs the real orchestrator in an isolated folder and checks, on disk, that an app was **found** (scouted, ranked, best one chosen), **planned** (tasks assigned to real agents), **built** (files, design tokens, licence), **tested** (the generated app's tests are re-run independently), **security-checked** (secret scan, SAST, local attack probes actually executed and an independent re-probe is clean) and **uploaded** (folder publish, and the `gh` upload sequence with the token only in `gh`'s environment).
+
+It also proves the gates block: a reflected-XSS app, a leaked API key, failing tests and a keyed API in a static app. Model replies are scripted so it is free and offline; with any provider key set, a live variant runs the real model too.
+```bash
+python3 -m unittest tests.test_pipeline_e2e -v
+```

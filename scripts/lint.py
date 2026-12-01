@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 errs = []
 org = json.loads((ROOT / "data/org.json").read_text())
-ids = {a["id"] for a in org["agents"]}
+ids = {a["id"] for a in org["agents"]} | set(org.get("hr", {}).get("retired", []))
 if org["total_agents"] < 350:
     errs.append("fewer than 350 agents: %d" % org["total_agents"])
 for a in org["agents"]:

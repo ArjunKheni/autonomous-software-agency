@@ -1,7 +1,7 @@
 {
  "strategy": "best-first",
  "active": "groq",
- "updated": "2026-12-01T00:41:55Z",
+ "updated": "2026-12-01T01:42:24Z",
  "providers": [
   {
    "name": "anthropic",

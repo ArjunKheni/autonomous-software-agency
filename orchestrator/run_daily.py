@@ -16,12 +16,14 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import apis, design, llm, verify
+from . import apis, design, hr, llm, verify
 from .ledger import Ledger, now, read_json, write_json
 from .publish import PublishError, publish
+from agency import generate as roster
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data"
+HOME = Path(os.environ.get("AGENCY_DATA_ROOT") or ROOT)   # where data/, workspace/ and projects/ live
+DATA = HOME / "data"
 WEIGHTS = {"impact": 0.35, "feasibility": 0.25, "novelty": 0.20, "distribution": 0.20}
 READ = ["Read", "Glob", "Grep"]
 WRITE = ["Read", "Glob", "Grep", "Write", "Edit"]
@@ -40,7 +42,7 @@ def slugify(s):
 
 
 def load_org():
-    return {a["id"]: a for a in json.loads((DATA / "org.json").read_text())["agents"]}
+    return {a["id"]: a for a in json.loads((ROOT / "data" / "org.json").read_text())["agents"]}
 
 
 class Run:
@@ -51,8 +53,10 @@ class Run:
         self.led = Ledger(DATA, self.run_id, on_change=self.checkpoint if a.checkpoint else None)
         self.led.state["demo"] = a.backend == "mock"
         self.org = load_org()
-        self.work = ROOT / "workspace" / self.run_id / "app"
+        self.work = HOME / "workspace" / self.run_id / "app"
         self.cost = 0.0
+        self.hr = hr.RunLog()
+        self.overrides = roster.load_overrides(HOME)
         llm.router.on_event = lambda m: self.led.event('router', 'llm', m, 'warn')
         llm.router.state_file = DATA / 'providers.json'
         llm.router.active = None
@@ -65,8 +69,16 @@ class Run:
         if s.exists():
             subprocess.run(["bash", str(s)], cwd=str(ROOT), capture_output=True)
 
+    def who(self, agent_id):
+        """The agent currently holding this role (a fired agent's successor takes over automatically)."""
+        return roster.resolve_alias(agent_id, self.overrides)
+
+    def mark(self, agent_id, code, stage):
+        self.hr.mark(self.who(agent_id), code, stage)
+
     def agent(self, agent_id, stage, prompt, tools, cwd=None, turns=8, ctx=None, hint=None):
-        if agent_id not in self.org:
+        agent_id = self.who(agent_id)
+        if agent_id not in self.org and agent_id not in {h["id"] for h in self.overrides["hires"]}:
             raise Abort("unknown agent " + agent_id)
         if self.cost >= self.a.max_cost:
             raise Abort("cost cap $%.2f reached" % self.a.max_cost)
@@ -75,10 +87,12 @@ class Run:
                                   backend=self.a.backend, mock_ctx=ctx, model=None, web_hint=hint)
         self.cost += usd
         self.led.add_cost(usd)
+        self.hr.touch(agent_id, stage)
         return text
 
     @contextmanager
     def stage(self, name, owner):
+        owner = self.who(owner)
         self.led.stage_start(name, owner)
         try:
             yield
@@ -139,6 +153,7 @@ def main(argv=None):
                 try:
                     ideas += llm.extract_json(out).get("ideas", [])
                 except llm.LLMError as e:
+                    r.mark(agent_id, "bad-json", "discover")
                     led.event(agent_id, "scout", "no parseable ideas: %s" % e, "warn")
                 led.set_task("discover-" + agent_id, "done")
             seen, uniq = set(), []
@@ -159,6 +174,7 @@ def main(argv=None):
             try:
                 by = {s["slug"]: s for s in llm.extract_json(out).get("scores", [])}
             except llm.LLMError:
+                r.mark("res-idea-ranking-panel-lead", "bad-json", "rank")
                 by = {}
             for i in ideas:
                 s = by.get(i["slug"]) or i.get("scores", {})
@@ -185,6 +201,8 @@ def main(argv=None):
             for n, t in enumerate(tasks, 1):
                 who = t.get("assignee") if t.get("assignee") in r.org else (t.get("division", "prg") + "-vp")
                 who = who if who in r.org else "prg-vp"
+                if t.get("assignee") not in r.org:
+                    r.mark("prg-task-dispatch-lead", "invalid-assignee", "plan")
                 tid = "T%d" % n
                 led.task(tid, t["title"], r.org[who]["division"], who, "todo", stage="plan")
                 for m, s in enumerate(t.get("subtasks", []), 1):
@@ -209,6 +227,7 @@ def main(argv=None):
                     '{"name","slug","description","type":"static|node|python","start":"npm start","platform","category"}. '
                     "Tasks: %s\nProject: %s\n\n%s" % (json.dumps([t["title"] for t in tasks]), json.dumps(idea), apis.prompt_block(apis.suggest(idea, idea["platform"]))), WRITE, turns=40, ctx={"idea": idea})
             if not (r.work / "agency.json").exists():
+                r.mark("fe-web-frontend-lead", "missing-deliverable", "build")
                 raise Abort("build did not produce agency.json")
             for t in led.tasks:
                 if t["stage"] == "plan" and t["division"] in ("fe", "be", "des", "prd", "mob", "spc", "std"):
@@ -219,6 +238,7 @@ def main(argv=None):
             problems = apis.check_usage(meta_now)
             serious = [x for x in problems if x["severity"] in ("medium", "high")]
             if serious:
+                r.mark("fe-web-frontend-lead", "api-misuse", "api-check")
                 led.event("be-integration-lead", "api-check", "%d API issue(s); sending back to engineering" % len(serious), "warn")
                 r.agent("fe-web-frontend-lead", "fix", "Fix these API usage problems: replace key-requiring APIs with no-key HTTPS+CORS ones from the list, or remove them. Update agency.json apis.\n" + untrusted(json.dumps(serious)), WRITE, turns=12)
                 problems = apis.check_usage(json.loads((r.work / "agency.json").read_text()))
@@ -229,6 +249,7 @@ def main(argv=None):
             issues = design.audit_project(r.work)
             serious = [x for x in issues if x["severity"] in ("medium", "high")]
             if serious:
+                r.mark("fe-web-frontend-lead", "design-issues", "design-review")
                 led.event("des-ui-finish-gate-reviewer", "design-review", "%d design issue(s); sending back to engineering" % len(serious), "warn")
                 r.agent("fe-web-frontend-lead", "fix", "Fix these design/accessibility issues.\n" + untrusted(json.dumps(serious)), WRITE, turns=12)
                 issues = design.audit_project(r.work)
@@ -238,6 +259,10 @@ def main(argv=None):
             r.agent("qa-test-automation-lead", "tests", "Write automated tests for the app in this directory covering the happy path, boundaries and failures. "
                     "Use node:test for JS or pytest for Python. Do not modify app code.", WRITE, turns=15, ctx={"idea": idea})
             res = verify.run_tests(r.work)
+            if res["ran"] == "none":
+                r.mark("qa-test-automation-lead", "no-tests", "test")
+            elif not res["passed"]:
+                r.mark("fe-web-frontend-lead", "failing-tests", "test")
             for attempt in range(2):
                 if res["passed"]:
                     break
@@ -246,6 +271,7 @@ def main(argv=None):
                 res = verify.run_tests(r.work)
             record["tests"] = {"passed": res["passed"], "ran": res["ran"]}
             if not res["passed"]:
+                r.mark("fe-web-frontend-lead", "failing-tests-unfixed", "test")
                 raise Abort("tests failing after fix attempts")
             for t in led.tasks:
                 if t["division"] == "qa":
@@ -266,12 +292,15 @@ def main(argv=None):
             findings = scan()
             ok, block = verify.gate(findings)
             if not ok:
+                r.mark("fe-web-frontend-lead", "secret-leak" if any(x["tool"] == "secret-guard" for x in block) else "security-defect", "security")
                 led.event("sec-remediation-verifier" if "sec-remediation-verifier" in r.org else "c-ciso", "security", "%d blocking finding(s); requesting fixes" % len(block), "warn")
                 r.agent("fe-web-frontend-lead", "fix", "Fix these security findings without breaking tests.\n" + untrusted(json.dumps(block)), WRITE, turns=20)
                 if not verify.run_tests(r.work)["passed"]:
                     raise Abort("tests broke while fixing security findings")
                 findings = scan()
                 ok, block = verify.gate(findings)
+                if not ok:
+                    r.mark("fe-web-frontend-lead", "security-unfixed", "security")
             counts = {}
             for x in findings:
                 counts[x["severity"]] = counts.get(x["severity"], 0) + 1
@@ -287,6 +316,8 @@ def main(argv=None):
         with r.stage("marketing", "mkt-content-marketing-lead"):
             r.agent("mkt-content-marketing-lead", "marketing", "Write README.md (what it is, run, test, security note) and marketing/launch-drafts.md "
                     "(X, LinkedIn, Show HN drafts). Honest claims only; drafts are for human review and are never auto-posted.\nProject: " + json.dumps(idea), WRITE, turns=10, ctx={"idea": idea})
+            if not (r.work / "README.md").exists():
+                r.mark("mkt-content-marketing-lead", "missing-deliverable", "marketing")
             for t in led.tasks:
                 if t["division"] == "mkt":
                     led.set_task(t["id"], "done")
@@ -303,6 +334,8 @@ def main(argv=None):
             led.event("rel-release-management-lead", "publish", "published via %s %s" % (out["mode"], out.get("url") or out.get("path") or ""))
         status = "published" if a.publish != "none" else "completed"
     except (Abort, llm.LLMError, PublishError) as e:
+        if isinstance(e, PublishError) and "secret" in str(e).lower():
+            r.mark("fe-web-frontend-lead", "secret-leak", "publish")
         status = "blocked"
         led.event("orchestrator", "abort", str(e), "error")
         record["error"] = str(e)[:300]
@@ -310,6 +343,17 @@ def main(argv=None):
         led.event("orchestrator", "crash", "%s: %s" % (type(e).__name__, e), "error")
         record["error"] = "%s: %s" % (type(e).__name__, str(e)[:200])
     finally:
+        hr_on = a.backend != "mock" or HOME != ROOT   # demo runs inside the repo never change the real roster
+        try:
+            with r.stage("team-review", r.who("agt-agent-performance-lead")):
+                events = hr.review(r.hr, r.run_id, HOME, enabled=hr_on)
+                for e in events:
+                    led.event("agt-agent-performance-lead", "team-review", "%s: %s (%s)" % (e["type"].upper(), e.get("title", e["agent"]), e.get("reason", "")), "warn" if e["type"] in ("fired", "probation", "needs-human") else "info")
+                record["team_review"] = [{k: e.get(k) for k in ("type", "agent", "replacement", "reason")} for e in events]
+                if not hr_on:
+                    led.event("agt-agent-performance-lead", "team-review", "scorecards updated; firing and hiring disabled for demo runs")
+        except Exception as ex:  # a review problem must never hide the run result
+            led.event("orchestrator", "team-review", "review failed: %s" % ex, "error")
         record.update(status=status, cost_usd=round(r.cost, 4), demo=(a.backend == "mock"), finished=now())
         if record.get("name") and status in ("published", "completed"):
             projects["projects"] = [x for x in projects["projects"] if not (x["date"] == today and x.get("demo") == record["demo"])]
@@ -319,7 +363,7 @@ def main(argv=None):
         record['providers'] = [{k: x[k] for k in ('name', 'status', 'calls')} for x in llm.router.snapshot()['providers'] if x['calls']]
         llm.router.save()
         led.finish(status)
-        shutil.rmtree(ROOT / "workspace" / r.run_id, ignore_errors=True)
+        shutil.rmtree(HOME / "workspace" / r.run_id, ignore_errors=True)
     print("Run %s: %s%s" % (r.run_id, status, " - " + record["error"] if record.get("error") else ""))
     return 0 if status in ("published", "completed") else 1
 

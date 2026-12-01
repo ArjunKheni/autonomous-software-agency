@@ -65,6 +65,7 @@ EV = [("orchestrator", "start", "daily run started (demo)"), ("c-cro", "discover
       ("fe-web-frontend-lead", "build", "scaffolded static app, linked design tokens"), ("fe-vanilla-js-engineer", "build", "implemented parser and next-run preview"), ("be-api-terms-reviewer", "api-check", "no external APIs needed"),
       ("des-ui-finish-gate-reviewer", "design-review", "0 remaining issues"), ("qa-unit-test-engineer", "test", "34 tests written; all passing"), ("router", "llm", "Gemini free tier hit its quota; continuing this task on Groq"), ("qa-edge-case-hunter", "test", "fuzzed 300 malformed expressions; no crashes"),
       ("sec-secret-scanner", "security", "secret scan clean"), ("sec-sast-reviewer", "security", "147 rules run; 0 high or critical"), ("sec-web-pentester", "security", "running local probes on 127.0.0.1")]
+EV_HR = [("agt-agent-performance-lead", "team-review", "PROBATION: Integration Lead (2 bad runs in a row)")]
 lines = []
 for i, (a, s, m) in enumerate(EV):
     lines.append(json.dumps({"t": iso(-1500 + i * 70), "run": "demo", "agent": a, "stage": s, "level": "warn" if "quota" in m else "info", "msg": m, "demo": True}))
@@ -80,6 +81,29 @@ prov = {"strategy": "best-first", "active": "groq", "updated": iso(0), "provider
     {"name": "github", "label": "GitHub Models (free)", "free": True, "connected": False, "status": "not-connected", "calls": 0, "tokens_in": 0, "tokens_out": 0, "last_error": ""},
     {"name": "ollama", "label": "Ollama (local, unlimited)", "free": True, "connected": True, "status": "ready", "calls": 0, "tokens_in": 0, "tokens_out": 0, "last_error": ""}]}
 (D / "providers.json").write_text(json.dumps(prov, indent=1) + "\n")
+perf = {"demo": True, "agents": {}, "history": []}
+def card(title, runs, ok, cons, score, status="active", gen=1, codes=None, **kw):
+    recent = [{"date": day(i), "run": "demo", "ok": i >= cons, "sev": "ok" if i >= cons else "major", "codes": [] if i >= cons else (codes or ["failing-tests"]), "stages": ["build"]} for i in range(min(runs, 8) - 1, -1, -1)]
+    perf_card = {"runs": runs, "ok_runs": ok, "bad_runs": runs - ok, "consecutive_bad": cons, "score": score, "status": status, "gen": gen, "recent": recent, "title": title}
+    perf_card.update(kw)
+    return perf_card
+perf["agents"] = {
+    "fe-web-frontend-lead-g2": card("Web Frontend Lead (Gen 2)", 9, 9, 0, 97, gen=2, hired_on=day(9), replaces="fe-web-frontend-lead"),
+    "fe-web-frontend-lead": card("Web Frontend Lead", 7, 3, 3, 41, status="fired", fired_on=day(10), replaced_by="fe-web-frontend-lead-g2", codes=["failing-tests-unfixed", "security-defect"]),
+    "qa-test-automation-lead": card("Test Automation Lead", 14, 13, 0, 94),
+    "sec-secure-code-reviewer": card("Secure Code Reviewer", 14, 14, 0, 99),
+    "mkt-content-marketing-lead": card("Content Marketing Lead", 14, 12, 0, 90),
+    "des-ui-design-lead": card("UI Design Lead", 14, 13, 0, 95),
+    "be-integration-lead": card("Integration Lead", 12, 10, 2, 66, status="probation", codes=["api-misuse"]),
+    "prg-task-dispatch-lead": card("Task Dispatch Lead", 14, 14, 0, 98),
+}
+perf["history"] = [
+    {"type": "probation", "agent": "fe-web-frontend-lead", "title": "Web Frontend Lead", "reason": "2 bad runs in a row", "codes": ["failing-tests-unfixed"], "date": day(12), "run": "demo"},
+    {"type": "fired", "agent": "fe-web-frontend-lead", "title": "Web Frontend Lead", "reason": "failing-tests-unfixed, security-defect", "replacement": "fe-web-frontend-lead-g2", "date": day(10), "run": "demo"},
+    {"type": "hired", "agent": "fe-web-frontend-lead-g2", "title": "Web Frontend Lead (Gen 2)", "replaces": "fe-web-frontend-lead", "reason": "same role, with lessons from the predecessor", "lessons": 2, "date": day(10), "run": "demo"},
+    {"type": "probation", "agent": "be-integration-lead", "title": "Integration Lead", "reason": "2 bad runs in a row", "codes": ["api-misuse"], "date": day(1), "run": "demo"},
+]
+(D / "performance.json").write_text(json.dumps(perf, indent=1) + "\n")
 for p in list((D / "runs").glob("*")) + list((D / "ideas").glob("*")):
     p.unlink()
 print("demo data written:", len(plist), "projects,", len(tasks), "tasks,", len(lines), "events")

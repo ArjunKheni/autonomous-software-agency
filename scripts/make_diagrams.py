@@ -233,4 +233,26 @@ b += appear(T(1140, 250, "polls every 30 s", 15, 700, C["cy"]), 0.7, 0.97, 9)
 b += T(W / 2, 300, "The desktop app reads the same files locally, so it works offline and shows runs the moment they finish.", 15, 500, C["tx2"])
 b += T(W / 2, 330, "Stages: discover · rank · decide · plan · design · build · api-check · design-review · test · security · marketing · publish", 13, 500, C["mut"])
 write("dashboard-data.svg", W, H, b, "Dashboard data flow")
+# ============================================================ 11. hire and fire loop (the core idea)
+W, H = 1280, 520
+LOOP = 14
+b = T(W / 2, 38, "The core idea: agents are accountable. Repeat offenders are fired and replaced.", 24, 800)
+nodes = [("Works", "does its role", C["ok"]), ("Scorecard", "every run scored", C["ac"]), ("Probation", "2 bad runs in a row", C["warn"]), ("Fired", "3 in a row, or 1 critical", C["bad"]), ("Hired", "new agent, same role", C["cy"])]
+xs = [150 + i * 245 for i in range(5)]
+for (t, sub, col), x in zip(nodes, xs):
+    b += R(x - 110, 90, 220, 110, col) + T(x, 138, t, 24, 800) + T(x, 170, sub, 14, 500, C["tx2"])
+for x in xs[:-1]:
+    b += dpath("M%d,145 H%d" % (x + 112, x + 153))
+b += dpath("M%d,202 C%d,330 %d,330 %d,202" % (xs[4], xs[4], xs[0], xs[0]), C["cy"])
+b += '<circle r="12" fill="%s"><animate attributeName="fill" dur="%ds" repeatCount="indefinite" keyTimes="0;0.15;0.4;0.62;0.85;1" values="%s;%s;%s;%s;%s;%s"/><animateMotion dur="%ds" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.12;0.3;0.46;0.62;0.78;1" keyTimes="0;0.12;0.3;0.46;0.62;0.78;1" path="M%d,145 H%d C%d,145 %d,145 %d,145 M0,0"/></circle>' % (C["ok"], LOOP, C["ok"], C["ok"], C["warn"], C["bad"], C["cy"], C["ok"], LOOP, xs[0], xs[4], xs[4], xs[4], xs[4]) if False else ""
+tok = "M%d,70 H%d" % (xs[0], xs[4])
+b += '<g><circle r="22" fill="#ffffff" opacity=".12"/><circle r="12" fill="%s"><animate attributeName="fill" dur="%ds" repeatCount="indefinite" keyTimes="0;0.2;0.45;0.7;0.9;1" values="%s;%s;%s;%s;%s;%s"/></circle><animateMotion dur="%ds" repeatCount="indefinite" path="%s" keyPoints="0;0;0.5;1;1" keyTimes="0;0.1;0.55;0.85;1" calcMode="linear"/></g>' % (C["ok"], LOOP, C["ok"], C["ok"], C["warn"], C["bad"], C["cy"], C["ok"], LOOP, tok)
+for i, (sc, lab, col) in enumerate([(97, "Gen 1 starts well", C["ok"]), (66, "2 bad runs", C["warn"]), (41, "3rd bad run: fired", C["bad"]), (97, "Gen 2 inherits lessons", C["cy"])]):
+    x = 215 + i * 270
+    b += R(x - 100, 300, 230, 96, col, op=".35") + T(x + 15, 330, lab, 15, 700, col) + '<rect x="%d" y="346" width="190" height="12" rx="6" fill="#ffffff" fill-opacity=".08"/>' % (x - 80)
+    b += '<rect x="%d" y="346" width="0" height="12" rx="6" fill="%s"><animate attributeName="width" from="0" to="%d" dur="1.4s" begin="%.1fs" fill="freeze"/></rect>' % (x - 80, col, int(190 * sc / 100), i * 0.5) + T(x + 15, 382, "score %d" % sc, 13, 600, C["tx2"])
+for i, t in enumerate(["Mistakes go to the role that made them", "Lessons come from a fixed table", "Executives: a human decides", "Every change is public in git"]):
+    b += R(40 + i * 305, 430, 285, 54, C["line"], op="1") + T(182 + i * 305, 463, t, 13, 600)
+write("performance-loop.svg", W, H, b, "Hire and fire loop: works, scorecard, probation, fired, hired")
+
 print("diagrams:", sorted(p.name for p in OUT.glob("*.svg")))

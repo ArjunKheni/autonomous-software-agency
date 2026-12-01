@@ -5,7 +5,7 @@ A native app for **macOS, Linux and Windows**, built with web technologies in a 
 ![Overview](assets/screens/overview.jpg)
 
 ## What it does
-- **Overview, Guide, Agents, Skills, Design, Projects, Live**: everything the dashboard shows, offline, plus the animated "how it works" guide.
+- **Overview, Guide, Agents, Skills, Design, Projects, Live**: everything the dashboard shows, offline. The **Guide** tab has the animated explainers (click one to open it full size, arrow keys to browse) and links to every written guide.
 - **Install**: put any division or single role into 15 AI tools (user or project scope, dry run first).
 - **Run**: start the daily pipeline with the mock, auto-failover or Claude-only backend and watch a live, redacted log.
 - **Providers**: add keys (stored in your system keychain), reorder providers, pick the failover strategy.

@@ -75,6 +75,17 @@
           "*.json",
           "*.jsonl"
         ]
+      },
+      {
+        "from": "../agency",
+        "to": "agency/agency",
+        "filter": [
+          "*.py",
+          "*.json",
+          "*.txt",
+          "*.md",
+          "!__pycache__/**"
+        ]
       }
     ],
     "mac": {
@@ -125,5 +136,6 @@
         "height": 380
       }
     }
-  }
+  },
+  "homepage": "https://github.com/ArjunKheni/autonomous-software-agency"
 }

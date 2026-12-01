@@ -1,78 +1,78 @@
 {
  "run_id": "demo",
  "status": "running",
- "started": "2026-12-01T00:16:55Z",
- "updated": "2026-12-01T00:41:55Z",
+ "started": "2026-12-01T01:17:24Z",
+ "updated": "2026-12-01T01:42:24Z",
  "stage": "security",
  "stages": [
   {
    "name": "discover",
    "owner": "c-cro",
    "status": "done",
-   "started": "2026-12-01T00:16:55Z",
-   "ended": "2026-12-01T00:18:35Z"
+   "started": "2026-12-01T01:17:24Z",
+   "ended": "2026-12-01T01:19:04Z"
   },
   {
    "name": "rank",
    "owner": "res-idea-ranking-panel-lead",
    "status": "done",
-   "started": "2026-12-01T00:18:55Z",
-   "ended": "2026-12-01T00:20:35Z"
+   "started": "2026-12-01T01:19:24Z",
+   "ended": "2026-12-01T01:21:04Z"
   },
   {
    "name": "decide",
    "owner": "ceo",
    "status": "done",
-   "started": "2026-12-01T00:20:55Z",
-   "ended": "2026-12-01T00:22:35Z"
+   "started": "2026-12-01T01:21:24Z",
+   "ended": "2026-12-01T01:23:04Z"
   },
   {
    "name": "plan",
    "owner": "prg-task-dispatch-lead",
    "status": "done",
-   "started": "2026-12-01T00:22:55Z",
-   "ended": "2026-12-01T00:24:35Z"
+   "started": "2026-12-01T01:23:24Z",
+   "ended": "2026-12-01T01:25:04Z"
   },
   {
    "name": "design",
    "owner": "des-ui-design-lead",
    "status": "done",
-   "started": "2026-12-01T00:24:55Z",
-   "ended": "2026-12-01T00:26:35Z"
+   "started": "2026-12-01T01:25:24Z",
+   "ended": "2026-12-01T01:27:04Z"
   },
   {
    "name": "build",
    "owner": "fe-web-frontend-lead",
    "status": "done",
-   "started": "2026-12-01T00:26:55Z",
-   "ended": "2026-12-01T00:28:35Z"
+   "started": "2026-12-01T01:27:24Z",
+   "ended": "2026-12-01T01:29:04Z"
   },
   {
    "name": "api-check",
    "owner": "be-integration-lead",
    "status": "done",
-   "started": "2026-12-01T00:28:55Z",
-   "ended": "2026-12-01T00:30:35Z"
+   "started": "2026-12-01T01:29:24Z",
+   "ended": "2026-12-01T01:31:04Z"
   },
   {
    "name": "design-review",
    "owner": "des-ui-finish-gate-reviewer",
    "status": "done",
-   "started": "2026-12-01T00:30:55Z",
-   "ended": "2026-12-01T00:32:35Z"
+   "started": "2026-12-01T01:31:24Z",
+   "ended": "2026-12-01T01:33:04Z"
   },
   {
    "name": "test",
    "owner": "qa-test-automation-lead",
    "status": "done",
-   "started": "2026-12-01T00:32:55Z",
-   "ended": "2026-12-01T00:34:35Z"
+   "started": "2026-12-01T01:33:24Z",
+   "ended": "2026-12-01T01:35:04Z"
   },
   {
    "name": "security",
    "owner": "c-ciso",
    "status": "running",
-   "started": "2026-12-01T00:36:55Z"
+   "started": "2026-12-01T01:37:24Z"
   }
  ],
  "active_agents": [

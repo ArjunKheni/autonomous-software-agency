@@ -8,7 +8,7 @@ Thanks for helping. Good places to start: issues labelled `good first issue`.
 4. Run the checks:
 ```bash
 python3 agency/generate.py --check && python3 scripts/lint.py
-python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests          # includes the end-to-end pipeline proof
 python3 -m skills selftest
 python3 -m orchestrator.secrets_guard scan .
 ```

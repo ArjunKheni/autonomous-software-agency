@@ -4,7 +4,7 @@ A static site (no backend) that reads redacted JSON the pipeline writes. Deploye
 
 | Tab | Shows |
 |---|---|
-| Overview | counts, today's pipeline tracker, provider health, latest activity, latest project |
+| Overview | counts, today's pipeline tracker, provider health, latest activity, **team accountability** (watch list, probation, fired and hired), latest project |
 | Guide | the animated explainers |
 | Agents | search 749 roles, chain of command, leads |
 | Skills | search the skill index |

@@ -168,6 +168,10 @@
    "agents": 16
   }
  },
+ "hr": {
+  "retired": [],
+  "hires": []
+ },
  "agents": [
   {
    "id": "ceo",

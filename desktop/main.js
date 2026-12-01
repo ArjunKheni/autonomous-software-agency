@@ -18,7 +18,7 @@ const PROVIDERS = {
   github: { label: 'GitHub Models (free)', env: 'GITHUB_MODELS_TOKEN', free: true, url: 'https://github.com/settings/personal-access-tokens' },
 };
 const DATA_FILES = { 'state.json': 'data/state.json', 'tasks.json': 'data/tasks.json', 'projects.json': 'data/projects.json', 'org.json': 'data/org.json',
-  'events.jsonl': 'data/events.jsonl', 'providers.json': 'data/providers.json', 'formulas.json': 'design/formulas.json', 'skills-index.json': 'skills/index.json' };
+  'events.jsonl': 'data/events.jsonl', 'providers.json': 'data/providers.json', 'performance.json': 'data/performance.json', 'formulas.json': 'design/formulas.json', 'skills-index.json': 'skills/index.json' };
 
 let win = null, child = null;
 const userFile = (n) => path.join(app.getPath('userData'), n);
@@ -35,7 +35,7 @@ function copyDir(from, to) {
 function syncHome() {
   if (!app.isPackaged) return;
   HOME = path.join(app.getPath('userData'), 'agency-home');
-  for (const d of ['.claude/agents', 'design', 'skills', 'lib', 'orchestrator', 'strategy']) copyDir(path.join(RES_ROOT, d), path.join(HOME, d));
+  for (const d of ['.claude/agents', 'agency', 'design', 'skills', 'lib', 'orchestrator', 'strategy']) copyDir(path.join(RES_ROOT, d), path.join(HOME, d));
   fs.mkdirSync(path.join(HOME, 'data'), { recursive: true });
   fs.copyFileSync(path.join(RES_ROOT, 'divisions.json'), path.join(HOME, 'divisions.json'));
   const always = new Set(['org.json', 'public-apis.json']);
@@ -86,9 +86,9 @@ function createWindow() {
     vibrancy: mac && !capture ? 'under-window' : undefined, visualEffectState: 'active',
     backgroundMaterial: winos && !capture ? 'acrylic' : undefined,
     backgroundColor: (mac || winos) && !capture ? '#00000000' : '#06070d',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false, backgroundThrottling: !(process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS) },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false, backgroundThrottling: !(process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS || process.env.AGENCY_GUIDE) },
   });
-  if (process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS) { win.once('ready-to-show', () => { app.focus({ steal: true }); win.focus(); }); }
+  if (process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS || process.env.AGENCY_GUIDE) { win.once('ready-to-show', () => { app.focus({ steal: true }); win.focus(); }); }
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault(); });
   if (process.env.AGENCY_SMOKE) win.webContents.on('console-message', (_e, level, message, line, src) => console.log('CONSOLE[' + level + '] ' + message + ' (' + String(src).split('/').pop() + ':' + line + ')'));
@@ -97,6 +97,30 @@ function createWindow() {
   if (process.env.AGENCY_SHOTS) win.webContents.on('did-finish-load', () => setTimeout(shots, 4200));
   if (process.env.AGENCY_PERF) win.webContents.on('did-finish-load', () => setTimeout(perf, 3500));
   if (process.env.AGENCY_PROFILE) win.webContents.on('did-finish-load', () => setTimeout(profile, 3500));
+  if (process.env.AGENCY_GUIDE) win.webContents.on('did-finish-load', () => setTimeout(guideCheck, 3000));
+}
+
+async function guideCheck() {
+  const js = (c) => win.webContents.executeJavaScript(c);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  win.webContents.on('console-message', (_e, l, m) => console.log('CONSOLE[' + l + '] ' + m.slice(0, 200)));
+  const r = {};
+  await js(`[...document.querySelectorAll('#tabs button')].find(b => b.textContent === 'Guide').click()`); await wait(2200);
+  r.open = await js(`(() => { const imgs = [...document.querySelectorAll('#view img')]; return { figures: document.querySelectorAll('.figure').length, loaded: imgs.filter(i => i.complete && i.naturalWidth > 0).length, docLinks: document.querySelectorAll('.docs a').length, firstDoc: document.querySelector('.docs a').href }; })()`);
+  // real input events: click the 2nd figure like a user would
+  const pos = await js(`(() => { const b = document.querySelectorAll('.figure')[1].getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + 40) }; })()`);
+  win.webContents.sendInputEvent({ type: 'mouseMove', x: pos.x, y: pos.y }); win.webContents.sendInputEvent({ type: 'mouseDown', x: pos.x, y: pos.y, button: 'left', clickCount: 1 }); win.webContents.sendInputEvent({ type: 'mouseUp', x: pos.x, y: pos.y, button: 'left', clickCount: 1 }); await wait(900);
+  r.lightbox = await js(`(() => { const lb = document.querySelector('.lb'); return lb ? { title: lb.querySelector('h3').textContent, imgLoaded: lb.querySelector('img').complete && lb.querySelector('img').naturalWidth > 0, count: lb.querySelector('.count').textContent } : null; })()`);
+  win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Right' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Right' }); await wait(600);
+  r.next = await js(`document.querySelector('.lb') && document.querySelector('.lb .count').textContent`);
+  win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' }); win.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' }); await wait(500);
+  r.closed = await js(`!document.querySelector('.lb')`);
+  // real mouse click on the "Skills" tab
+  const sp = await js(`(() => { const b = [...document.querySelectorAll('#tabs button')].find(x => x.textContent === 'Skills').getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })()`);
+  win.webContents.sendInputEvent({ type: 'mouseDown', x: sp.x, y: sp.y, button: 'left', clickCount: 1 }); win.webContents.sendInputEvent({ type: 'mouseUp', x: sp.x, y: sp.y, button: 'left', clickCount: 1 }); await wait(700);
+  r.tabAfterRealClick = await js(`document.querySelector('#tabs button[aria-selected=true]').textContent`);
+  console.log('GUIDE ' + JSON.stringify(r));
+  app.exit(0);
 }
 
 async function profile() {
@@ -133,6 +157,7 @@ async function shots() {
   const snap = async (file) => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, file + '.png'), img.toPNG()); console.log('shot ' + file); };
   try {
   await snap('overview');
+  await js(`(() => { const h = [...document.querySelectorAll('h2')].find(x => x.textContent === 'Team accountability'); if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 110); })()`); await wait(900); await snap('accountability'); await js('window.scrollTo(0, 0)'); await wait(300);
   await tab('Guide'); await js('window.scrollTo(0, 0)'); await snap('how');
   await tab('Agents'); await js(`(() => { const sel = document.querySelector('[aria-label="Division"]'); sel.value = 'sec'; sel.dispatchEvent(new Event('change')); })()`); await wait(900); await js(`[...document.querySelectorAll('.row')].find(r => r.textContent.includes('Web Pentester')).click()`); await wait(1500); await snap('agents');
   await tab('Skills'); await js(`(() => { const i = document.querySelector('[aria-label="Search skills"]'); i.value = 'convert'; i.dispatchEvent(new Event('input')); })()`); await wait(1500); await snap('skills');
@@ -189,13 +214,23 @@ ipcMain.handle('tools:list', () => { const t = lib().TOOLS; const o = {}; for (c
 ipcMain.handle('org:divisions', () => lib().loadOrg(HOME).divisions);
 ipcMain.handle('agent:read', (_e, id) => (/^[a-z0-9-]+$/.test(id) ? lib().readAgentFile(HOME, id) : ''));
 ipcMain.handle('dialog:folder', async () => { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; });
+ipcMain.handle('agents:presets', () => lib().presets(HOME));
 ipcMain.handle('agents:install', (_e, o) => {
   const L = lib(), org = L.loadOrg(HOME);
-  const sel = L.select(org, { divisions: o.divisions || [], agents: o.agents || [] });
+  const teams = o.teams || [], divisions = o.divisions || [], agents = o.agents || [];
+  if (!teams.length && !divisions.length && !agents.length) throw new Error('Choose a team preset or a division first');
+  const sel = L.select(org, { divisions, agents, teams, root: HOME });
   if (!sel.length) throw new Error('No agents matched your selection');
   if (o.scope === 'project' && !o.dest) throw new Error('Choose a project folder first');
-  const r = L.install({ root: HOME, tool: o.tool, ids: sel.map((x) => x.id), dest: o.dest || undefined, scope: o.scope, dryRun: !!o.dryRun });
-  return { count: r.written.length, agents: sel.length, sample: r.written.slice(0, 8) };
+  const ids = sel.map((x) => x.id);
+  if (o.uninstall) {
+    const r = L.uninstall({ root: HOME, tool: o.tool, ids, dest: o.dest || undefined, scope: o.scope, dryRun: !!o.dryRun, guide: !!o.guide });
+    return { removed: r.removed.length, kept: r.kept.length, sample: r.removed.slice(0, 8) };
+  }
+  const r = L.install({ root: HOME, tool: o.tool, ids, dest: o.dest || undefined, scope: o.scope, dryRun: !!o.dryRun });
+  let guide = null;
+  if (o.guide && o.scope === 'project' && !L.AGGREGATE_TOOLS.has(o.tool)) guide = L.writeGuide({ root: HOME, tool: o.tool, dest: o.dest, agents: sel, preset: teams.length === 1 ? L.presets(HOME)[teams[0]] : null, dryRun: !!o.dryRun });
+  return { count: r.written.length, agents: sel.length, sample: r.written.slice(0, 8), guide };
 });
 ipcMain.handle('keys:status', () => { const o = loadKeys(); const r = {}; for (const [n, p] of Object.entries(PROVIDERS)) r[n] = { label: p.label, free: p.free, url: p.url, set: !!o[n] }; r._secure = safeStorage.isEncryptionAvailable(); return r; });
 ipcMain.handle('keys:set', (_e, name, value) => {

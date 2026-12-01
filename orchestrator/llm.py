@@ -27,7 +27,8 @@ class LLMError(RuntimeError):
 
 
 def agent_prompt(agent_id: str) -> str:
-    p = ROOT / ".claude" / "agents" / (agent_id + ".md")
+    home = Path(os.environ.get("AGENCY_DATA_ROOT") or ROOT)
+    p = next((x for x in (home / ".claude" / "agents" / (agent_id + ".md"), ROOT / ".claude" / "agents" / (agent_id + ".md")) if x.exists()), ROOT / ".claude" / "agents" / (agent_id + ".md"))
     if not re.fullmatch(r"[a-z0-9-]+", agent_id) or not p.exists():
         raise LLMError("unknown agent: %s" % agent_id)
     return re.sub(r"^---\n.*?\n---\n", "", p.read_text(encoding="utf-8"), flags=re.S)

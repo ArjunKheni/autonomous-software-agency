@@ -11,6 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "assets"
 OUT.mkdir(parents=True, exist_ok=True)
+sys_path = __import__('sys').path
+sys_path.insert(0, str(ROOT))
+from skills import catalog_security as _sec
+N_RULES = len(_sec.R)
 ORG = json.loads((ROOT / "data" / "org.json").read_text())
 SK = json.loads((ROOT / "skills" / "index.json").read_text())["total"]
 N_AGENTS, N_TEAMS, N_DIV = ORG["total_agents"], ORG["total_teams"], len(ORG["divisions"])
@@ -86,8 +90,8 @@ body += ('<text x="168" y="92" font-family="%s" font-size="19" font-weight="700"
          '<text x="168" y="128" font-family="%s" font-size="19" fill="#c4c8e6">an AI agency you can watch work, live</text>' % (FONT, FONT))
 body += ('<text x="64" y="218" font-family="%s" font-size="62" font-weight="800" fill="#ffffff">Autonomous <tspan fill="url(#ac)">Software</tspan></text>'
          '<text x="64" y="284" font-family="%s" font-size="62" font-weight="800" fill="#ffffff">Agency</text>' % (FONT, FONT))
-body += ('<text x="64" y="330" font-family="%s" font-size="22" fill="#d6d9f2">Ships one secure project a day. Agents that keep failing get fired and replaced.</text>' % FONT)
-body += chips(64, 350, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("3", "strikes"), ("free", "AI failover")])
+body += ('<text x="64" y="330" font-family="%s" font-size="22" fill="#d6d9f2">Three strikes and you&#8217;re fired. Ships one secure project a day.</text>' % FONT)
+body += chips(64, 350, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), (str(N_RULES), "security rules"), ("3", "strikes")])
 body += graph(1030, 54)
 open(OUT / "banner.svg", "w").write(svg(W, H, body, "Autonomous Software Agency: %d AI agents, %s self-tested skills" % (N_AGENTS, "{:,}".format(SK))))
 
@@ -100,9 +104,9 @@ body = blobs(W, H) + logo_mark(80, 70, 96)
 body += ('<text x="196" y="112" font-family="%s" font-size="22" font-weight="700" letter-spacing="4" fill="#9aa0ff">OPEN SOURCE &#183; MIT</text>' % FONT)
 body += ('<text x="80" y="290" font-family="%s" font-size="84" font-weight="800" fill="#fff">Autonomous</text>'
          '<text x="80" y="380" font-family="%s" font-size="84" font-weight="800" fill="url(#ac)">Software Agency</text>' % (FONT, FONT))
-body += ('<text x="80" y="440" font-family="%s" font-size="30" fill="#d6d9f2">%d AI specialists that ship a secure project every day.</text>' % (FONT, N_AGENTS))
-body += ('<text x="80" y="482" font-family="%s" font-size="30" fill="#d6d9f2">Fail three times and you are fired and replaced.</text>' % FONT)
-body += chips(80, 520, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), ("3", "strikes"), ("0", "keys in repo")])
+body += ('<text x="80" y="440" font-family="%s" font-size="30" fill="#d6d9f2">%d AI specialists. Bad ones get fired.</text>' % (FONT, N_AGENTS))
+body += ('<text x="80" y="482" font-family="%s" font-size="30" fill="#d6d9f2">Ships a secure project every day, in public.</text>' % FONT)
+body += chips(80, 520, [("{:,}".format(N_AGENTS), "agents"), ("{:,}".format(SK), "skills"), (str(N_RULES), "security rules"), ("3", "strikes"), ("0", "keys")])
 body += ('<text x="80" y="610" font-family="%s" font-size="22" fill="#8c91b8">github.com/ArjunKheni/autonomous-software-agency</text>' % MONO)
 body += graph(1000, 100, 1.15)
 open(OUT / "social-preview.svg", "w").write(svg(W, H, body, "Autonomous Software Agency"))

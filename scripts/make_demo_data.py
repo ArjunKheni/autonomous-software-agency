@@ -64,7 +64,7 @@ EV = [("orchestrator", "start", "daily run started (demo)"), ("c-cro", "discover
       ("prg-task-dispatch-lead", "plan", "created 19 tasks across 7 divisions"), ("des-formula-selector", "design", "selected formulas: Speed and Focus + Monochrome Typography"), ("des-contrast-and-token-verifier", "design", "all token pairs pass WCAG AA in light and dark"),
       ("fe-web-frontend-lead", "build", "scaffolded static app, linked design tokens"), ("fe-vanilla-js-engineer", "build", "implemented parser and next-run preview"), ("be-api-terms-reviewer", "api-check", "no external APIs needed"),
       ("des-ui-finish-gate-reviewer", "design-review", "0 remaining issues"), ("qa-unit-test-engineer", "test", "34 tests written; all passing"), ("router", "llm", "Gemini free tier hit its quota; continuing this task on Groq"), ("qa-edge-case-hunter", "test", "fuzzed 300 malformed expressions; no crashes"),
-      ("sec-secret-scanner", "security", "secret scan clean"), ("sec-sast-reviewer", "security", "147 rules run; 0 high or critical"), ("sec-web-pentester", "security", "running local probes on 127.0.0.1")]
+      ("sec-secret-scanner", "security", "secret scan clean"), ("sec-sast-reviewer", "security", "132 rules run; 0 high or critical"), ("sec-web-pentester", "security", "running local probes on 127.0.0.1")]
 EV_HR = [("agt-agent-performance-lead", "team-review", "PROBATION: Integration Lead (2 bad runs in a row)")]
 lines = []
 for i, (a, s, m) in enumerate(EV):

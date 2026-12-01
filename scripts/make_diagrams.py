@@ -139,7 +139,7 @@ write("skill-lifecycle.svg", W, H, b, "Skill lifecycle: search, pick, run, prove
 
 # ============================================================ 5. skills library
 grp = collections.OrderedDict([("Agent roles (as-*)", sum(v for k, v in CAT.items() if k.startswith("agent-"))), ("Unit conversions", sum(v for k, v in CAT.items() if k.startswith("units-"))),
-                               ("Reference lookups", CAT.get("reference", 0)), ("Security rules (SAST)", CAT.get("security", 0)), ("Templates", CAT.get("templates", 0)), ("Public APIs", CAT.get("public-apis", 0)),
+                               ("Reference lookups", CAT.get("reference", 0)), ("Security skills (132 SAST rules)", CAT.get("security", 0)), ("Templates", CAT.get("templates", 0)), ("Public APIs", CAT.get("public-apis", 0)),
                                ("Text, encoding, data", sum(CAT.get(k, 0) for k in ("text", "encoding", "extract", "data", "generate"))), ("Dates and time zones", CAT.get("datetime", 0) + CAT.get("timezone", 0)),
                                ("Calculators", CAT.get("calc", 0)), ("Colour tools", CAT.get("color", 0)), ("Validators", CAT.get("validate", 0)), ("Hashes", CAT.get("hash", 0)), ("Number bases", CAT.get("number-base", 0))])
 W, H = 1280, 120 + len(grp) * 34

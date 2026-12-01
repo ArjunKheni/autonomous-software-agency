@@ -6,7 +6,7 @@
 ![Skill library](assets/skills-library.svg)
 
 ## Two kinds
-- **Deterministic** (no AI, no network): unit conversions, text and encoding, hashes, colours and WCAG contrast, calculators, dates and time zones, HTTP/port/MIME lookups, validators, 147 SAST rules, 107 file/CI/Docker/licence templates, public-API lookups.
+- **Deterministic** (no AI, no network): unit conversions, text and encoding, hashes, colours and WCAG contrast, calculators, dates and time zones, HTTP/port/MIME lookups, validators, 132 SAST rules across 14 languages and formats, 107 file/CI/Docker/licence templates, public-API lookups.
 - **Agent skills** (`as-<role-id>`): run one of the 749 roles on your task through the provider router.
 
 ## Use

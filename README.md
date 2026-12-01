@@ -2,17 +2,22 @@
   <img src="docs/assets/banner.svg" alt="Autonomous Software Agency: 749 AI agents, 2,071 self-tested skills" width="100%">
 </p>
 
+<!-- badges:start -->
 <p align="center">
   <a href="https://github.com/ArjunKheni/autonomous-software-agency/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ArjunKheni/autonomous-software-agency/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8a8dff">
-  <img alt="Agents" src="https://img.shields.io/badge/agents-749-8a8dff">
-  <img alt="Skills" src="https://img.shields.io/badge/skills-2,071-22d3ee">
-  <img alt="Platforms" src="https://img.shields.io/badge/desktop-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-4be888">
+  <img alt="AI agents" src="https://img.shields.io/badge/AI%20agents-749-8a8dff">
+  <img alt="Skills" src="https://img.shields.io/badge/self--tested%20skills-2,071-22d3ee">
+  <img alt="Security rules" src="https://img.shields.io/badge/security%20rules-132-ff7a7a">
   <img alt="Keys in repo" src="https://img.shields.io/badge/API%20keys%20in%20repo-0-4be888">
+  <img alt="Platforms" src="https://img.shields.io/badge/desktop-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-4be888">
   <a href="https://github.com/ArjunKheni/autonomous-software-agency/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ArjunKheni/autonomous-software-agency?style=social"></a>
 </p>
+<!-- badges:end -->
 
-<h3 align="center">AI agents that are held accountable.<br>An agency that ships one secure project a day, and <u>fires and replaces any agent that keeps making mistakes</u>.</h3>
+<!-- tagline:start -->
+<h3 align="center">Three strikes and you&#8217;re fired: the AI software agency that holds every agent accountable.<br>749 specialists &middot; 2,071 self-tested skills &middot; 132 security rules &middot; 15 AI tools &middot; free-AI failover.<br>It ships one secure project a day, in public.</h3>
+<!-- tagline:end -->
 
 <p align="center">
   <a href="#try-it-in-60-seconds">Quick start</a> &middot;
@@ -25,6 +30,18 @@
 <p align="center">
   <img src="docs/assets/screens/overview.jpg" alt="The desktop app showing today's pipeline, agents and AI provider health" width="100%">
 </p>
+
+## By the numbers
+
+<!-- stats:start -->
+| **749** | **2,071** | **132** | **14** | **2,425** | **15** |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| AI agents in 174 teams | self-tested skills | security rules in 14 languages | design formulas (WCAG AA) | public APIs catalogued | AI tools supported |
+
+| **8** | **7** | **13** | **3** | **57** | **0** |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| AI providers, free tiers and local | team presets | gated pipeline stages | strikes then fired | automated tests, plus every skill's self-test | API keys in the repo |
+<!-- stats:end -->
 
 ## The core idea: agents are accountable
 
@@ -85,6 +102,12 @@ Run it for real with **any one free key** (Gemini, Groq, OpenRouter, Mistral, Ce
 export GEMINI_API_KEY=...        # add more keys and it fails over between them
 python3 -m orchestrator.run_daily --backend auto --publish none
 ```
+
+## Showcase: an Android app the agents built
+
+<p align="center"><a href="showcase/streak-orchard"><img src="showcase/streak-orchard/assets/hero.jpg" alt="Streak Orchard, an Android habit app built with the agents" width="100%"></a></p>
+
+[**Streak Orchard**](showcase/streak-orchard) is a real Jetpack Compose app made with the mobile-app agent team: 0 permissions, fully offline, WCAG AA in light and dark, unit-tested streak logic, and screenshots rendered by the app's own UI code (no mock-ups). The PRD, design notes, security review and store listing are in its folder.
 
 ## Use the agents in your own project
 

@@ -1,0 +1,45 @@
+name: Android showcase (Streak Orchard)
+# Builds and tests the showcase app on every change, and attaches the debug APK to releases tagged streak-orchard-v*.
+on:
+  push:
+    paths: ["showcase/streak-orchard/**", ".github/workflows/android-showcase.yml"]
+  pull_request:
+    paths: ["showcase/streak-orchard/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: showcase/streak-orchard
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Zero permissions
+        run: test "$(grep -c 'uses-permission' app/src/main/AndroidManifest.xml)" = "0"
+      - name: Unit tests
+        run: gradle --no-daemon testDebugUnitTest
+      - name: Lint
+        run: gradle --no-daemon lintDebug
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streak-orchard-debug-apk
+          path: showcase/streak-orchard/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: streak-orchard-reports
+          path: |
+            showcase/streak-orchard/app/build/reports/tests
+            showcase/streak-orchard/app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

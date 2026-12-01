@@ -19,3 +19,9 @@ __pycache__/
 desktop/dist/
 desktop/out/
 .DS_Store
+
+# regenerable intermediates
+showcase/**/assets/hero*.html
+showcase/**/build/
+showcase/**/.gradle/
+showcase/**/local.properties

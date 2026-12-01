@@ -1,6 +1,6 @@
 ---
 name: skill-finder
-description: "Search and run any of the 2,000+ self-tested skills (unit conversion, text/encoding, hashing, colours, calculators, dates and time zones, HTTP/port/MIME lookups, validators, 147 security SAST rules, 100+ file/CI/Docker templates, and one skill per agent role). Use for 'is there a skill for X', 'convert', 'hash', 'scan this code', 'generate a .gitignore/Dockerfile/workflow'."
+description: "Search and run any of the 2,000+ self-tested skills (unit conversion, text/encoding, hashing, colours, calculators, dates and time zones, HTTP/port/MIME lookups, validators, 132 SAST rules across 14 languages, 100+ file/CI/Docker templates, and one skill per agent role). Use for 'is there a skill for X', 'convert', 'hash', 'scan this code', 'generate a .gitignore/Dockerfile/workflow'."
 ---
 # skill-finder
 

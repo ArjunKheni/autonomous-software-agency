@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- trunk -->
+    <path android:fillColor="#8A5A34" android:pathData="M50.5,60 L57.5,60 L58.5,80 L49.5,80 Z" />
+    <!-- canopy: three overlapping circles -->
+    <path android:fillColor="#3F9A00" android:pathData="M38,52 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" />
+    <path android:fillColor="#3F9A00" android:pathData="M70,52 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" />
+    <path android:fillColor="#58CC02" android:pathData="M54,42 m-18,0 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0" />
+    <path android:fillColor="#99F04A" android:pathData="M47,36 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" android:fillAlpha="0.7" />
+    <!-- fruit -->
+    <path android:fillColor="#FF4B4B" android:pathData="M60,46 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#FF4B4B" android:pathData="M46,52 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#FF4B4B" android:pathData="M68,54 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>

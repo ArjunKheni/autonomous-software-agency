@@ -1,109 +1,83 @@
 {
- "run_id": "2026-12-01",
- "status": "completed",
- "started": "2026-12-01T00:35:21Z",
- "updated": "2026-12-01T00:35:23Z",
- "stage": null,
+ "run_id": "demo",
+ "status": "running",
+ "started": "2026-12-01T00:16:55Z",
+ "updated": "2026-12-01T00:41:55Z",
+ "stage": "security",
  "stages": [
   {
    "name": "discover",
    "owner": "c-cro",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:16:55Z",
+   "ended": "2026-12-01T00:18:35Z"
   },
   {
    "name": "rank",
    "owner": "res-idea-ranking-panel-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:18:55Z",
+   "ended": "2026-12-01T00:20:35Z"
   },
   {
    "name": "decide",
    "owner": "ceo",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:20:55Z",
+   "ended": "2026-12-01T00:22:35Z"
   },
   {
    "name": "plan",
    "owner": "prg-task-dispatch-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:22:55Z",
+   "ended": "2026-12-01T00:24:35Z"
   },
   {
    "name": "design",
    "owner": "des-ui-design-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:24:55Z",
+   "ended": "2026-12-01T00:26:35Z"
   },
   {
    "name": "build",
    "owner": "fe-web-frontend-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:21Z",
-   "note": ""
+   "started": "2026-12-01T00:26:55Z",
+   "ended": "2026-12-01T00:28:35Z"
   },
   {
    "name": "api-check",
    "owner": "be-integration-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:21Z",
-   "ended": "2026-12-01T00:35:22Z",
-   "note": ""
+   "started": "2026-12-01T00:28:55Z",
+   "ended": "2026-12-01T00:30:35Z"
   },
   {
    "name": "design-review",
    "owner": "des-ui-finish-gate-reviewer",
    "status": "done",
-   "started": "2026-12-01T00:35:22Z",
-   "ended": "2026-12-01T00:35:22Z",
-   "note": ""
+   "started": "2026-12-01T00:30:55Z",
+   "ended": "2026-12-01T00:32:35Z"
   },
   {
    "name": "test",
    "owner": "qa-test-automation-lead",
    "status": "done",
-   "started": "2026-12-01T00:35:22Z",
-   "ended": "2026-12-01T00:35:22Z",
-   "note": ""
+   "started": "2026-12-01T00:32:55Z",
+   "ended": "2026-12-01T00:34:35Z"
   },
   {
    "name": "security",
    "owner": "c-ciso",
-   "status": "done",
-   "started": "2026-12-01T00:35:22Z",
-   "ended": "2026-12-01T00:35:23Z",
-   "note": ""
-  },
-  {
-   "name": "marketing",
-   "owner": "mkt-content-marketing-lead",
-   "status": "done",
-   "started": "2026-12-01T00:35:23Z",
-   "ended": "2026-12-01T00:35:23Z",
-   "note": ""
-  },
-  {
-   "name": "publish",
-   "owner": "rel-release-management-lead",
-   "status": "done",
-   "started": "2026-12-01T00:35:23Z",
-   "ended": "2026-12-01T00:35:23Z",
-   "note": ""
+   "status": "running",
+   "started": "2026-12-01T00:36:55Z"
   }
  ],
- "active_agents": [],
+ "active_agents": [
+  "c-ciso"
+ ],
  "cost_usd": 0.0,
- "demo": true,
- "ended": "2026-12-01T00:35:23Z"
+ "demo": true
 }

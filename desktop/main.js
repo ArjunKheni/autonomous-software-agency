@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, session, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, session, Menu, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, execFile } = require('child_process');
@@ -38,10 +38,10 @@ function syncHome() {
   for (const d of ['.claude/agents', 'design', 'skills', 'lib', 'orchestrator', 'strategy']) copyDir(path.join(RES_ROOT, d), path.join(HOME, d));
   fs.mkdirSync(path.join(HOME, 'data'), { recursive: true });
   fs.copyFileSync(path.join(RES_ROOT, 'divisions.json'), path.join(HOME, 'divisions.json'));
-  fs.copyFileSync(path.join(RES_ROOT, 'data', 'org.json'), path.join(HOME, 'data', 'org.json'));
-  for (const f of ['projects.json', 'state.json', 'tasks.json']) {
+  const always = new Set(['org.json', 'public-apis.json']);
+  for (const f of fs.readdirSync(path.join(RES_ROOT, 'data'))) {
     const t = path.join(HOME, 'data', f);
-    if (!fs.existsSync(t) && fs.existsSync(path.join(RES_ROOT, 'data', f))) fs.copyFileSync(path.join(RES_ROOT, 'data', f), t);
+    if (always.has(f) || !fs.existsSync(t)) fs.copyFileSync(path.join(RES_ROOT, 'data', f), t);
   }
   fs.mkdirSync(path.join(HOME, 'projects'), { recursive: true });
 }
@@ -77,8 +77,15 @@ function redact(line, env) {
 const PY = process.platform === 'win32' ? 'python' : 'python3';
 
 function createWindow() {
+  const mac = process.platform === 'darwin', winos = process.platform === 'win32', capture = !!(process.env.AGENCY_SHOTS || process.env.AGENCY_SMOKE);
+  if (process.env.AGENCY_SHOTS) nativeTheme.themeSource = 'dark';
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 900, minHeight: 600, title: 'Autonomous Software Agency', backgroundColor: '#0f1011',
+    width: 1400, height: 900, minWidth: 980, minHeight: 640, title: 'Autonomous Software Agency', show: true,
+    // Native translucent window materials (real glass) on macOS and Windows 11; opaque elsewhere.
+    titleBarStyle: mac ? 'hiddenInset' : 'default', trafficLightPosition: mac ? { x: 20, y: 22 } : undefined,
+    vibrancy: mac && !capture ? 'under-window' : undefined, visualEffectState: 'active',
+    backgroundMaterial: winos && !capture ? 'acrylic' : undefined,
+    backgroundColor: (mac || winos) && !capture ? '#00000000' : '#06070d',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false },
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -86,6 +93,32 @@ function createWindow() {
   if (process.env.AGENCY_SMOKE) win.webContents.on('console-message', (_e, level, message, line, src) => console.log('CONSOLE[' + level + '] ' + message + ' (' + String(src).split('/').pop() + ':' + line + ')'));
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   if (process.env.AGENCY_SMOKE) win.webContents.on('did-finish-load', () => setTimeout(smoke, 2500));
+  if (process.env.AGENCY_SHOTS) win.webContents.on('did-finish-load', () => setTimeout(shots, 4200));
+}
+
+async function shots() {
+  const dir = path.resolve(process.env.AGENCY_SHOTS); fs.mkdirSync(dir, { recursive: true });
+  const js = (c) => win.webContents.executeJavaScript(c);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const tab = async (name) => { await js(`[...document.querySelectorAll('#tabs button')].find(b => b.textContent === ${JSON.stringify(name)}).click()`); await wait(2600); };
+  const snap = async (file) => { const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(dir, file + '.png'), img.toPNG()); console.log('shot ' + file); };
+  try {
+  await snap('overview');
+  await tab('Guide'); await js('window.scrollTo(0, 0)'); await snap('how');
+  await tab('Agents'); await js(`(() => { const sel = document.querySelector('[aria-label="Division"]'); sel.value = 'sec'; sel.dispatchEvent(new Event('change')); })()`); await wait(900); await js(`[...document.querySelectorAll('.row')].find(r => r.textContent.includes('Web Pentester')).click()`); await wait(1500); await snap('agents');
+  await tab('Skills'); await js(`(() => { const i = document.querySelector('[aria-label="Search skills"]'); i.value = 'convert'; i.dispatchEvent(new Event('input')); })()`); await wait(1500); await snap('skills');
+  await tab('Design'); await snap('design');
+  await tab('Projects'); await snap('projects');
+  await tab('Live'); await snap('live');
+  await tab('Install'); await snap('install');
+  await tab('Providers'); await snap('providers');
+  await tab('Runner');
+  const step = async (n, code) => { const r = await js('(() => { try { return (' + code.replace(/;\s*$/, '') + '); } catch (e) { return "ERR " + e.message; } })()'); if (String(r).startsWith('ERR')) console.log('STEP ' + n + ' -> ' + r); return r; };
+  await step('search', `(() => { const i = document.querySelector('[aria-label="Search skills to run"]'); if (!i) throw new Error('no search input'); i.value = 'convert-km-to-mi'; i.dispatchEvent(new Event('input')); return 'ok'; })()`); await wait(1200);
+  await step('pick', `(() => { const r = document.querySelector('.row'); if (!r) throw new Error('no rows'); r.click(); return 'ok'; })()`); await wait(1200);
+  await step('run', `(() => { const t = document.querySelector('[aria-label="Skill input"]'); if (!t) throw new Error('no textarea'); t.value = '42.195'; const b = [...document.querySelectorAll('main button')].find(x => x.textContent === 'Run'); if (!b) throw new Error('no run button'); b.click(); return 'ok'; })()`); await wait(3500); await snap('runner');
+  } catch (e) { console.log('SHOTS ERROR ' + e.message); app.exit(1); return; }
+  app.exit(0);
 }
 
 async function smoke() {

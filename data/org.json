@@ -8603,7 +8603,7 @@
    "kind": "eng",
    "model": "sonnet",
    "tools": "Read, Write, Edit, Grep, Glob",
-   "focus": "builds Electron and Tauri apps"
+   "focus": "builds cross-platform desktop apps"
   },
   {
    "id": "spc-chatbot-engineer",

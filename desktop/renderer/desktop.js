@@ -4,7 +4,7 @@
   let A, h;
   const st = { tools: null, divisions: null, keys: null, settings: {}, log: [], running: false, install: { tool: 'claude-code', scope: 'user', division: '', dest: '', dry: true, result: null, err: null },
     skill: { q: '', sel: null, out: '', busy: false }, env: null, keyMsg: '' };
-  const rerender = () => A.state.cur && document.querySelector('#tabs button[aria-selected=true]') && document.querySelector('#tabs button[aria-selected=true]').click();
+  const rerender = () => A.rerender();
   const FREE_NOTE = 'Free tiers have rate limits and weaker models than paid plans. The pipeline gates (tests, security scan, design review) still apply, and it falls back to the next provider automatically when one runs out.';
 
   async function boot() {
@@ -80,21 +80,22 @@
     const q = k.q.toLowerCase(), words = q.split(/\s+/).filter(Boolean);
     const list = words.length ? all.filter((s) => words.every((w) => (s.id + ' ' + s.title + ' ' + s.tags.join(' ')).toLowerCase().includes(w))).slice(0, 60) : all.filter((s) => s.kind !== 'agent').slice(0, 40);
     const sel = k.sel && all.find((s) => s.id === k.sel);
-    const ta = h('textarea', { rows: 5, 'aria-label': 'Skill input', placeholder: sel ? sel.inputs : '', style: 'width:100%' });
+    const ta = h('textarea', { rows: 5, 'aria-label': 'Skill input', placeholder: sel ? sel.inputs : '', style: 'width:100%', oninput: (e) => { k.text = e.target.value; } }); ta.value = k.text || '';
     const args = h('input', { 'aria-label': 'Arguments', placeholder: 'optional args: key=value, key2=value2', style: 'width:100%' });
     return h('div', { class: 'grid g2' },
       h('div', { class: 'card' }, h('h2', {}, 'Skill runner'), h('input', { type: 'search', 'aria-label': 'Search skills to run', placeholder: 'Search ' + all.length + ' skills...', value: k.q, style: 'width:100%', oninput: (e) => { k.q = e.target.value; rerender(); setTimeout(() => { const el = document.querySelector('[aria-label="Search skills to run"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); } }),
-        h('div', { class: 'list', style: 'margin-top:8px' }, list.map((s) => h('div', { class: 'row', role: 'button', tabindex: 0, 'aria-selected': s.id === k.sel, onclick: () => { k.sel = s.id; k.out = ''; rerender(); } }, h('b', {}, s.title), h('div', { class: 'muted' }, s.id))))),
+        h('div', { class: 'list', style: 'margin-top:8px' }, list.map((s) => h('div', { class: 'row', role: 'button', tabindex: 0, 'aria-selected': s.id === k.sel, onclick: () => { k.sel = s.id; k.out = ''; k.text = ''; rerender(); } }, h('b', {}, s.title), h('div', { class: 'muted' }, s.id))))),
       h('div', { class: 'card' }, sel ? [h('h3', {}, sel.title), h('p', { class: 'muted' }, sel.description), h('p', { class: 'muted' }, 'Input: ' + sel.inputs + (sel.kind === 'agent' ? ' | uses your connected AI providers' : ' | runs locally, no AI')), ta, args,
         h('div', { class: 'toolbar', style: 'margin-top:8px' }, h('button', { type: 'button', disabled: k.busy, onclick: async () => { k.busy = true; k.out = 'running...'; rerender(); const a = {}; args.value.split(',').forEach((p) => { const [x, ...r] = p.split('='); if (x && x.trim() && r.length) a[x.trim()] = r.join('=').trim(); }); try { k.out = await window.agency.skillsRun({ id: sel.id, text: ta.value, args: a }); } catch (e) { k.out = 'Error: ' + String(e.message).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''); } k.busy = false; rerender(); } }, 'Run')),
         h('pre', {}, k.out || '')] : h('p', { class: 'muted' }, 'Pick a skill on the left.')));
   }
 
+  (function () { const pf = navigator.platform || ''; if (/Mac/.test(pf)) document.documentElement.classList.add('mac', 'desk'); else if (/Win/.test(pf)) document.documentElement.classList.add('desk'); if (new URLSearchParams(location.search).has('opaque')) document.documentElement.classList.add('opaque'); })();
   window.AgencyExtra = {
     register(app) {
       A = app; h = app.h;
       boot().then(() => {
-        A.addTab('install', 'Install', installTab); A.addTab('run', 'Run', runTab); A.addTab('providers', 'AI Providers', providersTab); A.addTab('skillrunner', 'Skill Runner', skillRunnerTab);
+        A.addTab('install', 'Install', installTab); A.addTab('run', 'Run', runTab); A.addTab('providers', 'Providers', providersTab); A.addTab('skillrunner', 'Runner', skillRunnerTab);
         rerender();
       });
     },

@@ -1,6 +1,7 @@
 {
  "strategy": "best-first",
- "active": null,
+ "active": "groq",
+ "updated": "2026-12-01T00:41:55Z",
  "providers": [
   {
    "name": "anthropic",
@@ -17,12 +18,12 @@
    "name": "gemini",
    "label": "Google Gemini (free tier)",
    "free": true,
-   "connected": false,
-   "status": "not-connected",
-   "calls": 0,
-   "tokens_in": 0,
-   "tokens_out": 0,
-   "last_error": ""
+   "connected": true,
+   "status": "exhausted",
+   "calls": 11,
+   "tokens_in": 48210,
+   "tokens_out": 20344,
+   "last_error": "quota/rate limit"
   },
   {
    "name": "openrouter",
@@ -39,19 +40,19 @@
    "name": "groq",
    "label": "Groq (free tier)",
    "free": true,
-   "connected": false,
-   "status": "not-connected",
-   "calls": 0,
-   "tokens_in": 0,
-   "tokens_out": 0,
+   "connected": true,
+   "status": "active",
+   "calls": 9,
+   "tokens_in": 31877,
+   "tokens_out": 14120,
    "last_error": ""
   },
   {
    "name": "mistral",
    "label": "Mistral (free tier)",
    "free": true,
-   "connected": false,
-   "status": "not-connected",
+   "connected": true,
+   "status": "ready",
    "calls": 0,
    "tokens_in": 0,
    "tokens_out": 0,
@@ -83,13 +84,12 @@
    "name": "ollama",
    "label": "Ollama (local, unlimited)",
    "free": true,
-   "connected": false,
-   "status": "not-connected",
+   "connected": true,
+   "status": "ready",
    "calls": 0,
    "tokens_in": 0,
    "tokens_out": 0,
    "last_error": ""
   }
- ],
- "updated": "2026-12-01T00:35:23Z"
+ ]
 }

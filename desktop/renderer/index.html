@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark light">
 <title>Autonomous Software Agency</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="grain"></i></div>
 <header class="top">
-  <div class="brand"><span class="dot" id="live-dot"></span><h1>Autonomous Software Agency</h1></div>
-  <nav id="tabs" role="tablist" aria-label="Sections"></nav>
-  <div class="meta"><span id="updated" class="muted"></span> <button id="refresh" type="button">Refresh</button></div>
+  <div class="bar">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><div><h1><span class="long">Autonomous </span>Software Agency</h1><small>open &middot; public &middot; autonomous</small></div></div>
+    <nav id="tabs" role="tablist" aria-label="Sections"><i class="ind" id="ind"></i></nav>
+    <div class="meta"><span class="live" id="live"><i></i><b id="live-t">idle</b></span><span id="updated" class="muted"></span><button id="refresh" class="ghost icon" type="button" title="Refresh now" aria-label="Refresh">&#8635;</button></div>
+  </div>
 </header>
 <div id="banner" class="banner" hidden></div>
 <main id="view" tabindex="-1"></main>
-<footer class="foot muted">Desktop app. API keys live only in your OS keychain. Nothing here is uploaded.</footer>
+<footer class="foot">API keys live only in your system keychain. Nothing here is uploaded.</footer>
 <script src="app.js"></script>
 <script src="desktop.js"></script>
 <script src="boot.js"></script>

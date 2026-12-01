@@ -1,95 +1,128 @@
-# Autonomous Software Agency
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Autonomous Software Agency: 749 AI agents, 2,071 self-tested skills" width="100%">
+</p>
 
-An open, fully public AI software agency: **749 specialist agents** in 174 teams across 33 divisions (CEO > C-suite > VPs > team leads > specialists) that **find a project idea, design it, build it, test it, try to hack it, market it and publish one project every day**, with a live dashboard anyone can watch, a native desktop app, **2,071 self-tested skills**, and a one-step, human-approved path to Google Play and the App Store.
+<p align="center">
+  <a href="https://github.com/ArjunKheni/autonomous-software-agency/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ArjunKheni/autonomous-software-agency/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-8a8dff">
+  <img alt="Agents" src="https://img.shields.io/badge/agents-749-8a8dff">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-2,071-22d3ee">
+  <img alt="Platforms" src="https://img.shields.io/badge/desktop-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-4be888">
+  <img alt="Keys in repo" src="https://img.shields.io/badge/API%20keys%20in%20repo-0-4be888">
+  <a href="https://github.com/ArjunKheni/autonomous-software-agency/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ArjunKheni/autonomous-software-agency?style=social"></a>
+</p>
 
-It works with **no paid AI subscription**: free-tier providers and local Ollama are first-class, and when one provider runs out of quota mid-task the same task continues on the next connected provider.
+<h3 align="center">An AI software agency you can watch work, live.<br>It finds an idea, designs it, builds it, tries to break it, markets it and ships one project every day.</h3>
 
-> Inspired by the structure of [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT). All agent text, code and skills here are original.
+<p align="center">
+  <a href="#try-it-in-60-seconds">Quick start</a> &middot;
+  <a href="#desktop-app">Desktop app</a> &middot;
+  <a href="https://arjunkheni.github.io/autonomous-software-agency/">Live dashboard</a> &middot;
+  <a href="docs/README.md">Docs</a> &middot;
+  <a href="#safety-first">Security</a>
+</p>
 
-## Try it in 60 seconds (no keys, no cost)
+<p align="center">
+  <img src="docs/assets/screens/overview.jpg" alt="The desktop app showing today's pipeline, agents and AI provider health" width="100%">
+</p>
+
+## Why this exists
+
+Most "AI agent" repos are a pile of prompts. This one is a **working organisation with guard rails**:
+
+- **749 specialist agents** in 174 teams across 33 divisions, with a real chain of command (CEO, C-suite, VPs, team leads, specialists) and hand-off formats.
+- **One gated pipeline** that publishes a project a day, and refuses to publish if tests, security checks, design review or the secret scan fail.
+- **Free to run.** Free AI tiers and local Ollama are first-class, and when one provider runs out of quota mid-task the *same task continues* on the next.
+- **Public by design.** A live dashboard and desktop app show every stage, task and decision, with zero credentials in the repo.
+- **2,071 self-tested skills**: converters, validators, 147 security rules, templates, API lookups, and one entry point per agent role.
+
+## See it work
+
+<p align="center"><img src="docs/assets/pipeline.svg" alt="The daily pipeline" width="100%"></p>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/agent-delegation.svg" alt="How a task flows through the agent hierarchy"></td>
+<td width="50%"><img src="docs/assets/failover.svg" alt="Free AI failover"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/skill-lifecycle.svg" alt="How a skill works"></td>
+<td width="50%"><img src="docs/assets/security-flow.svg" alt="How keys stay private"></td>
+</tr>
+</table>
+
+More animated explainers: [architecture](docs/ARCHITECTURE.md), [agent anatomy](docs/AGENTS.md), [design formulas](docs/DESIGN-FORMULAS.md), [public APIs](docs/PUBLIC-APIS.md), [CI design](docs/GITHUB-ACTIONS.md).
+
+## Try it in 60 seconds
+
+No keys, no cost:
 
 ```bash
-python3 -m orchestrator.run_daily --backend mock --publish none --force   # offline demo of the full pipeline
+git clone https://github.com/ArjunKheni/autonomous-software-agency.git && cd autonomous-software-agency
+python3 -m orchestrator.run_daily --backend mock --publish none --force   # the whole pipeline, offline
 python3 -m skills selftest                                                # 2,071 skills prove themselves
 python3 -m skills run convert-km-to-mi 42.195
 ```
 
-## What is in the box
+Run it for real with **any one free key** (Gemini, Groq, OpenRouter, Mistral, Cerebras) or local Ollama:
 
-| Piece | Where | Notes |
-|---|---|---|
-| 749 agents | `.claude/agents/`, `agency/ROSTER.md`, `data/org.json` | Generated from `agency/roster_data.txt`; personality, workflow, deliverables, metrics, safety rules |
-| Daily pipeline | `orchestrator/` | discover > rank > decide > plan > design > build > design-review > test > security > marketing > publish |
-| AI provider router | `orchestrator/providers.py` | Claude, Gemini, OpenRouter, Groq, Mistral, Cerebras, GitHub Models, Ollama; auto-failover mid-task |
-| Design Formula Library | `design/formulas.json` | 14 formulas distilled from public design systems (Apple HIG, Material, Stripe, Linear, Airbnb, Notion, Spotify, Duolingo, ...). Principles only: no logos, brand colours, fonts or screens. All tokens pass WCAG AA |
-| Skills | `skills/` (+ 14 workflow skills in `.claude/skills/`) | 2,071 skills, each with a self-test CI runs. Find them with the `skill-finder` skill or `python3 -m skills search` |
-| Security gate | `orchestrator/verify.py`, `secrets_guard.py` | Secret scan, SAST (147 rules), npm audit / semgrep / bandit when present, localhost-only attack probes |
-| Dashboard | `dashboard/` | Static site (GitHub Pages) showing stages, tasks, activity, projects, providers, agents, skills, designs |
-| Desktop app | `desktop/` | Electron for macOS, Linux, Windows: browse/install agents, run the pipeline, manage providers, run skills |
-| Store release | `orchestrator/store_release.py`, `.github/workflows/store-release.yml` | One command, human approval required |
-| Public API catalog | `data/public-apis.json`, `orchestrator/apis.py` | 2,425 APIs from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT): scouts use it for ideas, builders prefer the 671 that need no key + HTTPS + CORS, an `api-check` stage rejects keyed APIs in static apps. 58 `api-*` skills |
-| Installers | `scripts/install.js`, `lib/agents.js` | 15 tools: Claude Code, Copilot, Antigravity, Gemini CLI, OpenCode, Cursor, Aider, Windsurf, OpenClaw, Qwen, Kimi, Codex, Osaurus, Hermes, DeepSeek Harness |
-
-## Connect AI providers (free is fine)
-
-Add **any one** key and you can run for real. Add several and the router fails over in your order when a provider hits its quota or token limit; the active provider and any switch show on the dashboard.
-
-| Provider | Free? | Env var |
-|---|---|---|
-| Google Gemini | free tier | `GEMINI_API_KEY` |
-| Groq | free tier | `GROQ_API_KEY` |
-| OpenRouter | free models | `OPENROUTER_API_KEY` |
-| Mistral | free tier | `MISTRAL_API_KEY` |
-| Cerebras | free tier | `CEREBRAS_API_KEY` |
-| GitHub Models | free | `GITHUB_MODELS_TOKEN` |
-| Ollama | local, unlimited | none |
-| Claude | paid | `ANTHROPIC_API_KEY` |
-
-Model names and free limits change; override with `AGENCY_MODEL_<PROVIDER>` and check each provider's current terms. Free-tier models are weaker and rate-limited, so the pipeline's tests, security scan and design review matter even more. Some free tiers may use prompts to improve their products: prompts here contain only public idea data and generated code, never your secrets.
-
-## Run it daily on GitHub (no server)
-
-1. Create the repo, then add Secrets: at least one provider key (e.g. `GEMINI_API_KEY`); optionally `PUBLISH_TOKEN` for per-project repos.
-2. Settings > Pages > Source: GitHub Actions.
-3. `daily.yml` runs at 05:17 UTC, or press **Run workflow**. Without any key it skips politely.
-
-Security design of the workflow: job 1 runs agents and generated code with secrets but **no write access**; job 2 has write access but **no secrets** and executes nothing, it only re-scans and commits. Fork runs are disabled. See `docs/SECURITY-MODEL.md`.
+```bash
+export GEMINI_API_KEY=...        # add more keys and it fails over between them
+python3 -m orchestrator.run_daily --backend auto --publish none
+```
 
 ## Desktop app
 
-```bash
-cd desktop && npm install && npm start        # run
-npm run dist                                  # build for the OS you are on (macOS .dmg, Windows .exe, Linux AppImage/.deb)
-```
-CI builds all three on tag `v*` (`.github/workflows/desktop-release.yml`). Builds are unsigned unless you add `CSC_LINK`/`CSC_KEY_PASSWORD`, so macOS/Windows will show a first-run warning. Keys are stored with the OS keychain via Electron `safeStorage` and never written in plain text.
+<p align="center">
+  <img src="docs/assets/screens/agents.jpg" alt="Browse agents and their chain of command" width="49%">
+  <img src="docs/assets/screens/design.jpg" alt="The design formula library" width="49%">
+</p>
 
-## Public APIs (no keys needed)
+A native app for macOS, Windows and Linux with real translucent window materials (macOS vibrancy, Windows 11 acrylic). Browse agents, install them into 15 AI tools, run the pipeline, manage providers and run any skill.
 
-The agents use the [public-apis](https://github.com/public-apis/public-apis) directory (MIT) as an idea and integration source. Each entry says whether it needs a key; **static web apps only get APIs with no key, HTTPS and CORS**, so generated projects have nothing secret to leak. If a keyed API is unavoidable the builder must use `.env.example` placeholders and a server-side proxy. The agents never collect, guess or reuse anyone's API keys.
+**macOS:** download the `.dmg` from [Releases](https://github.com/ArjunKheni/autonomous-software-agency/releases/latest), drag it to Applications, then right-click > Open the first time (the build is unsigned). Details: [docs/DESKTOP-APP.md](docs/DESKTOP-APP.md).
 
-```bash
-python3 -m orchestrator.apis refresh          # update the snapshot (no key needed)
-python3 -m skills run api-search "weather" --arg safe=1
-python3 -m skills list public-apis
-```
+## What is inside
+
+| | |
+|---|---|
+| **Agents** | `.claude/agents/`: 749 roles with identity, workflow, deliverables, metrics and safety rules. No agent has a shell. [Docs](docs/AGENTS.md) |
+| **Skills** | `skills/`: 2,071 skills, each with a self-test CI runs. [Catalog](docs/SKILL-CATALOG.md) |
+| **Pipeline** | `orchestrator/`: discover, rank, decide, plan, design, build, api-check, design-review, test, security, marketing, publish. [Docs](docs/PIPELINE.md) |
+| **Provider router** | Claude, Gemini, OpenRouter, Groq, Mistral, Cerebras, GitHub Models, Ollama with automatic failover. [Docs](docs/PROVIDERS.md) |
+| **Design formulas** | 14 formulas distilled from public design systems into original, WCAG-AA-checked tokens. [Docs](docs/DESIGN-FORMULAS.md) |
+| **Public APIs** | 2,425 APIs from [public-apis](https://github.com/public-apis/public-apis); static apps only get no-key, HTTPS, CORS ones. [Docs](docs/PUBLIC-APIS.md) |
+| **Security gate** | secret scan, 147 SAST rules, dependency audit, localhost attack probes. [Model](docs/SECURITY-MODEL.md) |
+| **Dashboard** | Static site on GitHub Pages. [Docs](docs/DASHBOARD.md) |
+| **Installers** | One CLI for Claude Code, Copilot, Antigravity, Gemini CLI, OpenCode, Cursor, Aider, Windsurf, OpenClaw, Qwen, Kimi, Codex, Osaurus, Hermes, DeepSeek Harness |
+| **Store release** | One command, human approved, Google Play and App Store. [Docs](docs/STORE-RELEASE.md) |
+
+## Safety first
+
+Your keys never touch the repo. Agents run without a shell; generated code runs in a scrubbed environment; everything public is redacted and secret-scanned; the daily workflow splits "has secrets" from "can write" into two jobs. Read the [security model](docs/SECURITY-MODEL.md).
+
+## Run it daily on GitHub
+
+Add one provider key as a repository secret, enable Pages (source: GitHub Actions), and run **Daily Agency Run**. Step by step: [docs/GITHUB-ACTIONS.md](docs/GITHUB-ACTIONS.md).
 
 ## Honest limitations
 
-- Agents are role prompts driven by one pipeline, not hundreds of simultaneous processes. Most stages use one model call per role.
-- Free models may build less polished apps; gates will block a project rather than publish a broken or insecure one, so some days may publish nothing.
-- "Hacking" means automated self-testing of the generated app on localhost (SAST + probes). It is not a substitute for a professional pentest.
-- Store release needs your own Google Play (USD 25) / Apple Developer (USD 99/yr) account, an existing app record, and human approval. Google and Apple review apps themselves. The iOS and Android workflows are templates I could not test end to end.
-- Marketing output is **drafts only**; nothing posts to social media automatically, and there is no fake engagement.
-- Kimi, OpenClaw, Antigravity, Osaurus, Hermes, DeepSeek Harness and Codex installers are best-effort file formats; verify against each tool's docs.
+- Agents are role prompts driven by one pipeline, not hundreds of simultaneous processes.
+- Free models are weaker and rate limited, so some days a project may be blocked rather than published. That is the gates working.
+- "Hacking" means automated self-testing of the generated app on localhost. It is not a professional pentest.
+- Store release needs your own developer accounts and a human approver; the Android and iOS workflows are templates not yet run end to end.
+- Marketing output is drafts only. Nothing posts automatically and there is no fake engagement.
+- The desktop builds are unsigned. A few installer formats (Kimi, OpenClaw, Antigravity, Osaurus, Hermes, DeepSeek Harness, Codex) are best effort; verify against each tool's docs.
+- The dashboard ships with clearly labelled demo data until the first real run.
 
-## Develop
+## Contributing
 
-```bash
-python3 agency/generate.py          # regenerate agents from the roster
-python3 scripts/lint.py             # agents, skills, runbooks, divisions
-python3 -m unittest discover -s tests
-python3 -m skills selftest && python3 -m skills index
-git config core.hooksPath .githooks # block commits containing secrets
-```
+Issues labelled [`good first issue`](https://github.com/ArjunKheni/autonomous-software-agency/labels/good%20first%20issue) are a friendly start. See [CONTRIBUTING.md](CONTRIBUTING.md). If this project is useful to you, a star helps other people find it.
 
-MIT licensed. See `SECURITY.md` to report vulnerabilities.
+## Acknowledgments
+
+Structure inspired by [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT); API directory from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT). All agent text, skills, code and artwork here are original.
+
+## Licence
+
+[MIT](LICENSE)

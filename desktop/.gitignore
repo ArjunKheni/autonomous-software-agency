@@ -1,5 +1,7 @@
 renderer/app.js
 renderer/style.css
 renderer/boot.js
+renderer/index.html
+renderer/assets/
 node_modules/
 dist/

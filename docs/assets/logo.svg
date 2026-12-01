@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Autonomous Software Agency logo">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0b18"/><stop offset="1" stop-color="#181046"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa0ff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+<linearGradient id="ac2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g transform="translate(0.0 0.0) scale(1.000)"><rect width="100" height="100" rx="24" fill="url(#ac2)"/><g stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".95"><line x1="50" y1="30" x2="28" y2="68"/><line x1="50" y1="30" x2="72" y2="68"/><line x1="28" y1="68" x2="72" y2="68"/></g><g fill="#fff"><circle cx="50" cy="30" r="9"/><circle cx="28" cy="68" r="8"/><circle cx="72" cy="68" r="8"/></g></g>
+</svg>

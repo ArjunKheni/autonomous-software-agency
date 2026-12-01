@@ -31,7 +31,7 @@ for sid, pats, key in [
     ("wordpress", "wp-config.php\nwp-content/uploads/\nwp-content/cache/\n*.log\n.htaccess", "wp-config.php"), ("vscode", ".vscode/*\n!.vscode/extensions.json\n!.vscode/settings.json\n*.code-workspace", ".vscode/*"),
     ("jetbrains", ".idea/\n*.iml\n*.iws\nout/", ".idea/"), ("macos", ".AppleDouble\n.LSOverride\n._*\n.Spotlight-V100", ".LSOverride"),
     ("windows", "Thumbs.db\nehthumbs.db\nDesktop.ini\n$RECYCLE.BIN/", "Desktop.ini"), ("xcode", "build/\n*.pbxuser\n*.xcuserstate\nxcuserdata/\nDerivedData/", "xcuserdata/"),
-    ("electron", "node_modules/\ndist/\nout/\nrelease/\n*.log", "release/"), ("expo", "node_modules/\n.expo/\ndist/\nweb-build/\n*.jks\n*.p8\n*.p12\n*.key\n*.mobileprovision", ".expo/"),
+    ("desktop-app", "node_modules/\ndist/\nout/\nrelease/\n*.log", "release/"), ("expo", "node_modules/\n.expo/\ndist/\nweb-build/\n*.jks\n*.p8\n*.p12\n*.key\n*.mobileprovision", ".expo/"),
 ]:
     G(sid, pats, key)
 

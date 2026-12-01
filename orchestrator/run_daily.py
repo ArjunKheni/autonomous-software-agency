@@ -111,6 +111,10 @@ def main(argv=None):
         print("Already published today; use --force to run again.")
         return 0
 
+    if a.backend != "mock":  # drop demo events from the seeded dataset
+        ev = DATA / "events.jsonl"
+        if ev.exists():
+            ev.write_text("".join(l + "\n" for l in ev.read_text().splitlines() if '"demo": true' not in l))
     r = Run(a)
     led = r.led
     led.event("orchestrator", "start", "daily run %s (%s backend, publish=%s)" % (r.run_id, a.backend, a.publish))

@@ -2,7 +2,7 @@
 
 Goal: nobody can obtain your API keys from this public repo, its workflows, its dashboard or its published projects.
 
-1. **No keys in files.** Keys live in GitHub Secrets, your shell environment, or the desktop app's OS keychain (`safeStorage`). `.gitignore` excludes `.env*`, key and certificate files.
+1. **No keys in files.** Keys live in GitHub Secrets, your shell environment, or the desktop app's OS keychain. `.gitignore` excludes `.env*`, key and certificate files.
 2. **Secret guard everywhere.** `orchestrator/secrets_guard.py` scans before commit (pre-commit hook), in CI, before every publish, and on the dashboard build. Findings never print the matched value. All ledger/dashboard text and desktop logs pass through `redact()` which also strips live environment secret values.
 3. **Agents cannot read the environment.** Agents never get a Bash tool (`llm.FORBIDDEN_TOOLS`, linted). The `claude` child process receives a minimal environment with only the model key. Free-provider calls are plain HTTPS with the key in a header.
 4. **Generated code is untrusted.** Tests, installs (`--ignore-scripts`) and the local attack probes run with a scrubbed environment: no keys, temp HOME, localhost only.

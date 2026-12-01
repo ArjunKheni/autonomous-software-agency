@@ -22,24 +22,108 @@
   "build": {
     "appId": "dev.agency.desktop",
     "productName": "Autonomous Software Agency",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "renderer/**", "package.json"],
-    "extraResources": [
-      { "from": "../.claude/agents", "to": "agency/.claude/agents" },
-      { "from": "../data/org.json", "to": "agency/data/org.json" },
-      { "from": "../data/projects.json", "to": "agency/data/projects.json" },
-      { "from": "../data/state.json", "to": "agency/data/state.json" },
-      { "from": "../data/tasks.json", "to": "agency/data/tasks.json" },
-      { "from": "../design", "to": "agency/design" },
-      { "from": "../skills", "to": "agency/skills", "filter": ["**/*", "!**/__pycache__/**"] },
-      { "from": "../lib", "to": "agency/lib" },
-      { "from": "../orchestrator", "to": "agency/orchestrator", "filter": ["**/*", "!**/__pycache__/**"] },
-      { "from": "../strategy", "to": "agency/strategy" },
-      { "from": "../divisions.json", "to": "agency/divisions.json" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "package.json"
     ],
-    "mac": { "category": "public.app-category.developer-tools", "target": ["dmg", "zip"] },
-    "linux": { "category": "Development", "target": ["AppImage", "deb"], "maintainer": "Autonomous Software Agency contributors" },
-    "win": { "target": ["nsis"] },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+    "extraResources": [
+      {
+        "from": "../.claude/agents",
+        "to": "agency/.claude/agents"
+      },
+      {
+        "from": "../design",
+        "to": "agency/design"
+      },
+      {
+        "from": "../skills",
+        "to": "agency/skills",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**"
+        ]
+      },
+      {
+        "from": "../lib",
+        "to": "agency/lib"
+      },
+      {
+        "from": "../orchestrator",
+        "to": "agency/orchestrator",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**"
+        ]
+      },
+      {
+        "from": "../strategy",
+        "to": "agency/strategy"
+      },
+      {
+        "from": "../divisions.json",
+        "to": "agency/divisions.json"
+      },
+      {
+        "from": "../data",
+        "to": "agency/data",
+        "filter": [
+          "*.json",
+          "*.jsonl"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "artifactName": "Autonomous-Software-Agency-${version}-${arch}.${ext}",
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "category": "Development",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "maintainer": "Autonomous Software Agency contributors",
+      "artifactName": "Autonomous-Software-Agency-${version}-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Autonomous-Software-Agency-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "dmg": {
+      "title": "Autonomous Software Agency",
+      "contents": [
+        {
+          "x": 150,
+          "y": 190,
+          "type": "file"
+        },
+        {
+          "x": 420,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 570,
+        "height": 380
+      }
+    }
   }
 }

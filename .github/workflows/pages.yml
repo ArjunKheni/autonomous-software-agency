@@ -29,6 +29,7 @@ jobs:
           cp -r dashboard/. _site/
           cp data/*.json data/events.jsonl _site/data/ 2>/dev/null || true
           cp -r data/runs data/ideas _site/data/ 2>/dev/null || true
+          mkdir -p _site/assets && cp docs/assets/*.svg _site/assets/
           cp design/formulas.json _site/data/formulas.json
           cp skills/index.json _site/data/skills-index.json
           python3 -m orchestrator.secrets_guard scan _site

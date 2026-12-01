@@ -170,7 +170,7 @@ Issues labelled [`good first issue`](https://github.com/ArjunKheni/autonomous-so
 
 ## Acknowledgments
 
-Structure inspired by [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT); API directory from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT). All agent text, skills, code and artwork here are original.
+API directory from [public-apis/public-apis](https://github.com/public-apis/public-apis) (MIT). All agent text, skills, code and artwork here are original.
 
 ## Licence
 

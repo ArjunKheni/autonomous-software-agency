@@ -49,7 +49,8 @@
     requestAnimationFrame(step);
   }
   function enhance(root) {
-    root.querySelectorAll('.reveal').forEach((el, i) => el.style.setProperty('--i', i));
+    root.querySelectorAll('.reveal').forEach((el, i) => el.style.setProperty('--i', Math.min(i, 8)));
+    observeFigures(root);
     root.querySelectorAll('[data-count]').forEach((el) => countUp(el, +el.dataset.count));
     requestAnimationFrame(() => root.querySelectorAll('[data-w]').forEach((el) => { el.style.width = el.dataset.w; }));
   }
@@ -59,7 +60,15 @@
     ind.style.width = sel.offsetWidth + 'px'; ind.style.transform = 'translateX(' + sel.offsetLeft + 'px)';
     if (!animate) { void ind.offsetWidth; ind.style.transition = ''; }
   }
-  document.addEventListener('pointermove', (e) => { const c = e.target.closest && e.target.closest('.card, .bar'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+  let pmEv = null, pmRaf = 0;
+  document.addEventListener('pointermove', (e) => { pmEv = e; if (pmRaf) return; pmRaf = requestAnimationFrame(() => { pmRaf = 0; const c = pmEv.target.closest && pmEv.target.closest('.card.lift, .hero'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (pmEv.clientX - r.left) + 'px'); c.style.setProperty('--my', (pmEv.clientY - r.top) + 'px'); }); }, { passive: true });
+  // Animated images only run while on screen (keeps the Guide tab smooth).
+  let figObs = null;
+  function observeFigures(root) {
+    const imgs = root.querySelectorAll('img[data-src]'); if (!imgs.length) return;
+    if (!figObs) figObs = new IntersectionObserver((es) => es.forEach((en) => { const i = en.target; if (en.isIntersecting) { if (!i.getAttribute('src')) i.src = i.dataset.src; } else if (i.getAttribute('src')) i.removeAttribute('src'); }), { rootMargin: '120px' });
+    imgs.forEach((i) => figObs.observe(i));
+  }
 
   // ---------- components
   const stat = (n, label, pct) => h('div', { class: 'card stat reveal' }, h('b', { 'data-count': String(n) }, '0'), h('span', {}, label), pct != null ? h('div', { class: 'bar2' }, h('i', { 'data-w': Math.max(4, Math.min(100, pct)) + '%' })) : null);
@@ -106,6 +115,7 @@
         h('div', { class: 'card reveal' }, h('h2', {}, 'Latest activity'), h('div', { class: 'feed', style: 'padding:0;max-height:300px' }, d.events.slice(-7).reverse().map((e, i) => h('div', { style: '--i:' + i }, h('span', { class: 'muted' }, (e.t || '').slice(11, 19) + ' '), h('b', { class: e.level === 'warn' ? 'warn' : e.level === 'error' ? 'bad' : '' }, e.agent), ' ' + e.msg))))),
       last ? h('div', {}, h('h2', { style: 'margin:8px 4px 12px' }, 'Latest project'), projectCard(last)) : null);
   };
+  const FIGH = { architecture: 600, 'agent-delegation': 560, 'agent-anatomy': 640, pipeline: 360, 'skill-lifecycle': 470, 'skills-library': 562, failover: 330, 'design-formulas': 560, 'public-apis': 470, 'security-flow': 520, 'workflow-jobs': 400, 'dashboard-data': 380 };
   const FIGS = [['architecture', 'The whole system', 'Inputs, orchestrator, workforce, gates and outputs.'], ['agent-delegation', 'How a task flows through the agents', 'The CEO sets the mission; leads split work by role; specialists hand results back up.'],
     ['agent-anatomy', 'What is inside an agent', 'Identity, mission, workflow, safety rules and a hand-off format, with least-privilege tools.'], ['pipeline', 'The daily pipeline', 'Twelve gated stages; if a gate fails, nothing ships.'],
     ['skill-lifecycle', 'How a skill works', 'Search, pick, run, prove. No self-test means it cannot be registered.'], ['skills-library', 'The skill library', 'Every family, every one self-tested.'],
@@ -113,7 +123,7 @@
     ['public-apis', 'Public APIs', 'Static apps only use APIs that need no key and allow browsers.'], ['security-flow', 'How keys stay private', 'Scrubbed environments, no shell for agents, redaction and a secret scan.'],
     ['workflow-jobs', 'Daily workflow', 'Secrets and write access never meet in the same job.'], ['dashboard-data', 'How you see it', 'Every stage writes redacted data this app reads.']];
   T.how = () => h('div', { class: 'grid g2' }, FIGS.map(([n, t, c]) => h('figure', { class: 'card figure lift reveal', style: 'margin:0' }, h('h3', {}, t),
-    h('img', { src: 'assets/' + n + '.svg', alt: t, loading: 'lazy', onerror: (e) => { if (!e.target.dataset.f) { e.target.dataset.f = 1; e.target.src = '../docs/assets/' + n + '.svg'; } } }), h('figcaption', {}, c))));
+    h('img', { 'data-src': 'assets/' + n + '.svg', alt: t, style: '--ar:1280 / ' + (FIGH[n] || 480), onerror: (e) => { if (!e.target.dataset.f) { e.target.dataset.f = 1; e.target.dataset.src = '../docs/assets/' + n + '.svg'; e.target.src = e.target.dataset.src; } } }), h('figcaption', {}, c))));
   T.agents = () => {
     const org = S.data.org; if (!org) return h('p', { class: 'muted' }, 'Org data not available.');
     const q = S.filter.q.toLowerCase(), dv = S.filter.div;
@@ -153,7 +163,7 @@
     return h('div', { class: 'cols' }, Object.entries(cols).map(([k, label]) => h('div', { class: 'col' }, h('h3', {}, h('span', {}, label), h('span', {}, tasks.filter((t) => t.status === k).length)),
       tasks.filter((t) => t.status === k).map((t, i) => h('div', { class: 'task', style: '--i:' + i }, h('b', {}, t.title), h('div', { class: 'muted', style: 'font-size:.78rem' }, t.assignee + ' · ' + t.division), (kids[t.id] || []).map((s) => h('div', { class: 'muted' }, '– ' + s.title)))))));
   };
-  const feedEl = () => h('div', { class: 'feed', style: 'padding:0' }, S.data.events.slice(-250).reverse().map((e, i) => h('div', { style: '--i:' + Math.min(i, 30) }, h('span', { class: 'muted' }, (e.t || '').slice(11, 19) + ' '), h('b', { class: e.level === 'error' ? 'bad' : e.level === 'warn' ? 'warn' : '' }, e.agent), ' [' + e.stage + '] ' + e.msg)));
+  const feedEl = () => h('div', { class: 'feed', style: 'padding:0' }, S.data.events.slice(-120).reverse().map((e, i) => h('div', { style: '--i:' + Math.min(i, 30) }, h('span', { class: 'muted' }, (e.t || '').slice(11, 19) + ' '), h('b', { class: e.level === 'error' ? 'bad' : e.level === 'warn' ? 'warn' : '' }, e.agent), ' [' + e.stage + '] ' + e.msg)));
 
   T.live = () => h('div', { class: 'grid live' }, h('div', { class: 'card reveal' }, h('h2', {}, 'Tasks'), T.tasks()), h('div', { class: 'card reveal' }, h('h2', {}, 'Activity'), feedEl()));
   const BASE = [['overview', 'Overview'], ['how', 'Guide'], ['agents', 'Agents'], ['skills', 'Skills'], ['design', 'Design'], ['projects', 'Projects'], ['live', 'Live']];

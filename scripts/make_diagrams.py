@@ -45,8 +45,8 @@ def dpath(d, color="url(#ac)", op=".5", w=2):
 
 def packet(d, dur, begin=0, color="#fff", r=7, keypoints=None, keytimes=None, fade=True, label=""):
     kp = ' keyPoints="%s" keyTimes="%s" calcMode="linear"' % (keypoints, keytimes) if keypoints else ""
-    op = ('<animate attributeName="opacity" dur="%ds" repeatCount="indefinite" keyTimes="%s" values="%s"/>' % (dur, keytimes, ";".join("1" if i % 2 == 0 or True else "0" for i in range(len(keytimes.split(";")))))) if False else ""
-    return '<circle r="%s" fill="%s" filter="url(#glow)"><animateMotion dur="%ds" begin="%ss" repeatCount="indefinite" path="%s"%s/>%s</circle>' % (r, color, dur, begin, d, kp, op)
+    return ('<g><circle r="%s" fill="%s" opacity=".25"/><circle r="%s" fill="%s"/>'
+            '<animateMotion dur="%ds" begin="%ss" repeatCount="indefinite" path="%s"%s/></g>' % (r * 2.2, color, r, color, dur, begin, d, kp))
 
 
 def write(name, w, h, body, label):
@@ -167,7 +167,7 @@ b += packet("M160,138 H1120", 11, 0, C["ok"], 8, "0;1;1", "0;0.8;1")
 b += R(1020, 250, 200, 80, C["ok"]) + T(1120, 286, "Public repo", 19, 800) + T(1120, 312, "dashboard · projects/", 12, 500, C["tx2"])
 b += dpath("M1120,186 V248", C["ok"])
 b += R(60, 250, 560, 110, C["bad"], "#1a0f1c") + T(340, 284, "Generated code (untrusted) tries to read a key", 17, 800, C["bad"]) + T(340, 312, "tests + local probes run with a SCRUBBED environment", 14, 500, C["tx2"]) + T(340, 336, "no keys · temp HOME · localhost only", 14, 500, C["tx2"])
-b += '<circle r="8" fill="%s" filter="url(#glow)"><animateMotion dur="11s" repeatCount="indefinite" path="M340,360 V200 H300" keyPoints="0;0.6;0.6;0.3;0.3" keyTimes="0;0.35;0.6;0.8;1" calcMode="linear"/></circle>' % C["bad"]
+b += '<circle r="8" fill="%s"><animateMotion dur="11s" repeatCount="indefinite" path="M340,360 V200 H300" keyPoints="0;0.6;0.6;0.3;0.3" keyTimes="0;0.35;0.6;0.8;1" calcMode="linear"/></circle>' % C["bad"]
 b += appear(T(430, 392, "blocked: nothing to read", 16, 800, C["bad"], "start"), 0.38, 0.8, 11)
 b += appear(T(1120, 360, "secret-shaped text found = publish blocked", 14, 700, C["bad"]), 0.7, 0.96, 11)
 for i, (t, col) in enumerate([("Keys never in files", C["ok"]), ("Agents have no Bash", C["ok"]), ("Public data is redacted", C["ok"]), ("Two-job CI: secrets XOR write access", C["ok"])]):

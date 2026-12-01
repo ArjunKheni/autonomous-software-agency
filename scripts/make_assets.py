@@ -18,6 +18,9 @@ FONT = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', A
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 DEFS = """<defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0b18"/><stop offset="1" stop-color="#181046"/></linearGradient>
+<radialGradient id="rg1"><stop offset="0" stop-color="#6d5dfc" stop-opacity=".6"/><stop offset="1" stop-color="#6d5dfc" stop-opacity="0"/></radialGradient>
+<radialGradient id="rg2"><stop offset="0" stop-color="#22d3ee" stop-opacity=".4"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+<radialGradient id="rg3"><stop offset="0" stop-color="#ff5fa2" stop-opacity=".3"/><stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/></radialGradient>
 <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa0ff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
 <linearGradient id="ac2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
 <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
@@ -30,7 +33,7 @@ def svg(w, h, body, label):
             % (w, h, w, h, label, DEFS, body))
 
 
-def graph(cx, top, spread=1.0, delay=0.0):
+def graph(cx, top, spread=1.0, delay=0.0, flow=False):
     """Animated org-chart network: root -> 3 -> 6 -> 12 nodes."""
     root = (cx, top)
     l2 = [(cx - 120 * spread, top + 82), (cx, top + 82), (cx + 120 * spread, top + 82)]
@@ -39,13 +42,12 @@ def graph(cx, top, spread=1.0, delay=0.0):
     edges = [(root, p) for p in l2] + [(l2[i // 2], l3[i]) for i in range(6)] + [(l3[i // 2], l4[i]) for i in range(12)]
     out = []
     for i, (a, b) in enumerate(edges):
-        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="url(#ac)" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 7">'
-                   '<animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/></line>' % (a[0], a[1], b[0], b[1]))
+        out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="url(#ac)" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 7">%s</line>' % (a[0], a[1], b[0], b[1], '<animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite"/>' if flow else ''))
     for lvl, (pts, r, col) in enumerate([([root], 13, "#ffffff"), (l2, 9, "#9aa0ff"), (l3, 7, "#67b7ff"), (l4, 4.2, "#22d3ee")]):
         for i, (x, y) in enumerate(pts):
             d = delay + lvl * 0.5 + i * 0.13
-            out.append('<circle cx="%.1f" cy="%.1f" r="%s" fill="%s" filter="url(#glow)"><animate attributeName="r" values="%s;%s;%s" dur="3.2s" begin="%.2fs" repeatCount="indefinite"/>'
-                       '<animate attributeName="opacity" values=".65;1;.65" dur="3.2s" begin="%.2fs" repeatCount="indefinite"/></circle>' % (x, y, r, col, r, r * 1.35, r, d, d))
+            out.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" opacity=".16"/>' % (x, y, r * 2.3, col))
+            out.append('<circle cx="%.1f" cy="%.1f" r="%s" fill="%s"><animate attributeName="r" values="%s;%s;%s" dur="3.2s" begin="%.2fs" repeatCount="indefinite"/></circle>' % (x, y, r, col, r, r * 1.3, r, d))
     return "\n".join(out)
 
 
@@ -71,9 +73,9 @@ def chips(x, y, items):
 
 def blobs(w, h):
     return ('<rect width="%d" height="%d" fill="url(#bg)"/>'
-            '<circle cx="180" cy="90" r="150" fill="#6d5dfc" opacity=".38" filter="url(#blur)"><animate attributeName="cx" values="180;330;180" dur="14s" repeatCount="indefinite"/><animate attributeName="cy" values="90;150;90" dur="11s" repeatCount="indefinite"/></circle>'
-            '<circle cx="%d" cy="%d" r="170" fill="#22d3ee" opacity=".22" filter="url(#blur)"><animate attributeName="cx" values="%d;%d;%d" dur="16s" repeatCount="indefinite"/></circle>'
-            '<circle cx="%d" cy="20" r="120" fill="#ff5fa2" opacity=".14" filter="url(#blur)"><animate attributeName="cy" values="20;80;20" dur="13s" repeatCount="indefinite"/></circle>'
+            '<circle cx="180" cy="90" r="330" fill="url(#rg1)"><animate attributeName="cx" values="180;300;180" dur="16s" repeatCount="indefinite"/></circle>'
+            '<circle cx="%d" cy="%d" r="340" fill="url(#rg2)"><animate attributeName="cx" values="%d;%d;%d" dur="20s" repeatCount="indefinite"/></circle>'
+            '<circle cx="%d" cy="20" r="260" fill="url(#rg3)"/>'
             % (w, h, w - 200, h - 40, w - 200, w - 330, w - 200, w // 2))
 
 
@@ -121,7 +123,7 @@ for i, (x, y) in enumerate(pos):
              '<text x="%d" y="%d" font-family="%s" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">%s</text>'
              '<text x="%d" y="%d" font-family="%s" font-size="13" fill="#9aa0ff" text-anchor="middle">%s</text></g>'
              % (x - 85, y - 35, i, x, y - 14, MONO, i + 1, x, y + 8, FONT, STAGES[i], x, y + 26, FONT, OWN[i]))
-body += '<circle r="8" fill="#fff" filter="url(#glow)"><animateMotion dur="12s" repeatCount="indefinite" path="%s"/></circle>' % path
+body += '<g><circle r="17" fill="#fff" opacity=".22"/><circle r="8" fill="#fff"/><animateMotion dur="12s" repeatCount="indefinite" path="%s"/></g>' % path
 body += ('<text x="%d" y="38" font-family="%s" font-size="22" font-weight="800" fill="#fff" text-anchor="middle">One project a day, gated at every step</text>'
          '<text x="%d" y="328" font-family="%s" font-size="14" fill="#8c91b8" text-anchor="middle">tests must pass &#183; no high/critical findings &#183; secret scan clean &#183; honest drafts only &#8212; otherwise nothing ships</text>' % (W // 2, FONT, W // 2, FONT))
 open(OUT / "pipeline.svg", "w").write(svg(W, H, body, "Daily pipeline: discover, rank, decide, plan, design, build, api-check, design-review, test, security, marketing, publish"))

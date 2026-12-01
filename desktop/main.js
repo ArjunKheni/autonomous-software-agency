@@ -86,14 +86,43 @@ function createWindow() {
     vibrancy: mac && !capture ? 'under-window' : undefined, visualEffectState: 'active',
     backgroundMaterial: winos && !capture ? 'acrylic' : undefined,
     backgroundColor: (mac || winos) && !capture ? '#00000000' : '#06070d',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false, backgroundThrottling: !(process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS) },
   });
+  if (process.env.AGENCY_PERF || process.env.AGENCY_PROFILE || process.env.AGENCY_SHOTS) { win.once('ready-to-show', () => { app.focus({ steal: true }); win.focus(); }); }
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault(); });
   if (process.env.AGENCY_SMOKE) win.webContents.on('console-message', (_e, level, message, line, src) => console.log('CONSOLE[' + level + '] ' + message + ' (' + String(src).split('/').pop() + ':' + line + ')'));
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   if (process.env.AGENCY_SMOKE) win.webContents.on('did-finish-load', () => setTimeout(smoke, 2500));
   if (process.env.AGENCY_SHOTS) win.webContents.on('did-finish-load', () => setTimeout(shots, 4200));
+  if (process.env.AGENCY_PERF) win.webContents.on('did-finish-load', () => setTimeout(perf, 3500));
+  if (process.env.AGENCY_PROFILE) win.webContents.on('did-finish-load', () => setTimeout(profile, 3500));
+}
+
+async function profile() {
+  const js = (c) => win.webContents.executeJavaScript(c);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = await js(`(async () => { const r = {}; const click = (n) => [...document.querySelectorAll('#tabs button')].find(b => b.textContent === n).click();
+    for (const n of ['Skills', 'Projects', 'Live', 'Overview']) { const t = performance.now(); click(n); r[n + '_click_ms'] = Math.round(performance.now() - t); await new Promise(r2 => requestAnimationFrame(() => requestAnimationFrame(r2))); r[n + '_to_2frames_ms'] = Math.round(performance.now() - t); await new Promise(r3 => setTimeout(r3, 600)); }
+    const t = performance.now(); await window.AgencyApp.refresh(); r.refresh_ms = Math.round(performance.now() - t);
+    const t2 = performance.now(); await new Promise(r2 => requestAnimationFrame(() => requestAnimationFrame(r2))); r.after_refresh_2frames_ms = Math.round(performance.now() - t2);
+    r.cards = document.querySelectorAll('.card').length; r.nodes = document.querySelectorAll('*').length; return r; })()`);
+  console.log('PROFILE ' + JSON.stringify(out));
+  app.exit(0);
+}
+
+async function perf() {
+  const js = (c) => win.webContents.executeJavaScript(c);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fps = (ms) => js(`new Promise((res) => { let n = 0, worst = 0, last = performance.now(); const t0 = last; const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; if (t - t0 < ${ms}) requestAnimationFrame(f); else res({ fps: Math.round(n / ((t - t0) / 1000)), worstFrameMs: Math.round(worst) }); }; requestAnimationFrame(f); })`);
+  const out = {};
+  for (const name of ['Overview', 'Guide', 'Design', 'Agents', 'Skills', 'Projects', 'Live']) {
+    await js(`[...document.querySelectorAll('#tabs button')].find(b => b.textContent === ${JSON.stringify(name)}).click()`); await wait(1800);
+    out[name] = await fps(2500);
+  }
+  if (process.env.AGENCY_PERF === 'scroll') { await js(`[...document.querySelectorAll('#tabs button')].find(b => b.textContent === 'Guide').click()`); await wait(1500); out.GuideScroll = await js(`new Promise((res) => { let n = 0, worst = 0, last = performance.now(); const t0 = last; const f = (t) => { n++; worst = Math.max(worst, t - last); last = t; window.scrollTo(0, (t - t0) * 1.2); if (t - t0 < 3000) requestAnimationFrame(f); else res({ fps: Math.round(n / ((t - t0) / 1000)), worstFrameMs: Math.round(worst) }); }; requestAnimationFrame(f); })`); }
+  console.log('PERF ' + JSON.stringify(out));
+  app.exit(0);
 }
 
 async function shots() {

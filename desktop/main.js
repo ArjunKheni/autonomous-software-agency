@@ -1,0 +1,180 @@
+'use strict';
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, session, Menu } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { spawn, execFile } = require('child_process');
+
+const DEV_ROOT = path.resolve(__dirname, '..');
+const RES_ROOT = path.join(process.resourcesPath || '', 'agency');
+const SRC_ROOT = app.isPackaged ? RES_ROOT : DEV_ROOT;      // read-only bundled copy (or the repo in dev)
+let HOME = DEV_ROOT;                                          // writable working copy
+const PROVIDERS = {
+  anthropic: { label: 'Claude (Anthropic)', env: 'ANTHROPIC_API_KEY', free: false, url: 'https://console.anthropic.com/settings/keys' },
+  gemini: { label: 'Google Gemini (free tier)', env: 'GEMINI_API_KEY', free: true, url: 'https://aistudio.google.com/apikey' },
+  openrouter: { label: 'OpenRouter (free models)', env: 'OPENROUTER_API_KEY', free: true, url: 'https://openrouter.ai/keys' },
+  groq: { label: 'Groq (free tier)', env: 'GROQ_API_KEY', free: true, url: 'https://console.groq.com/keys' },
+  mistral: { label: 'Mistral (free tier)', env: 'MISTRAL_API_KEY', free: true, url: 'https://console.mistral.ai/api-keys' },
+  cerebras: { label: 'Cerebras (free tier)', env: 'CEREBRAS_API_KEY', free: true, url: 'https://cloud.cerebras.ai/' },
+  github: { label: 'GitHub Models (free)', env: 'GITHUB_MODELS_TOKEN', free: true, url: 'https://github.com/settings/personal-access-tokens' },
+};
+const DATA_FILES = { 'state.json': 'data/state.json', 'tasks.json': 'data/tasks.json', 'projects.json': 'data/projects.json', 'org.json': 'data/org.json',
+  'events.jsonl': 'data/events.jsonl', 'providers.json': 'data/providers.json', 'formulas.json': 'design/formulas.json', 'skills-index.json': 'skills/index.json' };
+
+let win = null, child = null;
+const userFile = (n) => path.join(app.getPath('userData'), n);
+
+function copyDir(from, to) {
+  if (!fs.existsSync(from)) return;
+  fs.mkdirSync(to, { recursive: true });
+  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    if (e.name === '__pycache__' || e.name === 'node_modules') continue;
+    const a = path.join(from, e.name), b = path.join(to, e.name);
+    if (e.isDirectory()) copyDir(a, b); else fs.copyFileSync(a, b);
+  }
+}
+function syncHome() {
+  if (!app.isPackaged) return;
+  HOME = path.join(app.getPath('userData'), 'agency-home');
+  for (const d of ['.claude/agents', 'design', 'skills', 'lib', 'orchestrator', 'strategy']) copyDir(path.join(RES_ROOT, d), path.join(HOME, d));
+  fs.mkdirSync(path.join(HOME, 'data'), { recursive: true });
+  fs.copyFileSync(path.join(RES_ROOT, 'divisions.json'), path.join(HOME, 'divisions.json'));
+  fs.copyFileSync(path.join(RES_ROOT, 'data', 'org.json'), path.join(HOME, 'data', 'org.json'));
+  for (const f of ['projects.json', 'state.json', 'tasks.json']) {
+    const t = path.join(HOME, 'data', f);
+    if (!fs.existsSync(t) && fs.existsSync(path.join(RES_ROOT, 'data', f))) fs.copyFileSync(path.join(RES_ROOT, 'data', f), t);
+  }
+  fs.mkdirSync(path.join(HOME, 'projects'), { recursive: true });
+}
+const lib = () => require(path.join(HOME, 'lib', 'agents.js'));
+
+// ---- secrets: OS keychain only (safeStorage). Never plain text on disk.
+function loadKeys() { try { return JSON.parse(fs.readFileSync(userFile('keys.bin.json'), 'utf8')); } catch (e) { return {}; } }
+function saveKeys(o) { fs.writeFileSync(userFile('keys.bin.json'), JSON.stringify(o), { mode: 0o600 }); }
+function getKey(name) {
+  const o = loadKeys();
+  if (!o[name] || !safeStorage.isEncryptionAvailable()) return null;
+  try { return safeStorage.decryptString(Buffer.from(o[name], 'base64')); } catch (e) { return null; }
+}
+function settings() { try { return JSON.parse(fs.readFileSync(userFile('settings.json'), 'utf8')); } catch (e) { return {}; } }
+function providerEnv() {
+  const env = {};
+  for (const [n, p] of Object.entries(PROVIDERS)) { const k = getKey(n); if (k) env[p.env] = k; }
+  const s = settings();
+  if (s.strategy) env.AGENCY_STRATEGY = s.strategy;
+  if (Array.isArray(s.order) && s.order.length) env.AGENCY_PROVIDER_ORDER = s.order.join(',');
+  return env;
+}
+function baseEnv(extra) {
+  const e = { PATH: process.env.PATH, HOME: process.env.HOME || process.env.USERPROFILE || '', LANG: 'en_US.UTF-8', PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1' };
+  if (process.platform === 'win32') Object.assign(e, { SystemRoot: process.env.SystemRoot, USERPROFILE: process.env.USERPROFILE, TEMP: process.env.TEMP });
+  return Object.assign(e, extra || {});
+}
+function redact(line, env) {
+  let s = String(line);
+  for (const v of Object.values(env)) if (v && v.length >= 8) s = s.split(v).join('[REDACTED]');
+  return s.replace(/sk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|gsk_[A-Za-z0-9]{20,}/g, '[REDACTED]');
+}
+const PY = process.platform === 'win32' ? 'python' : 'python3';
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280, height: 860, minWidth: 900, minHeight: 600, title: 'Autonomous Software Agency', backgroundColor: '#0f1011',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false },
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault(); });
+  if (process.env.AGENCY_SMOKE) win.webContents.on('console-message', (_e, level, message, line, src) => console.log('CONSOLE[' + level + '] ' + message + ' (' + String(src).split('/').pop() + ':' + line + ')'));
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  if (process.env.AGENCY_SMOKE) win.webContents.on('did-finish-load', () => setTimeout(smoke, 2500));
+}
+
+async function smoke() {
+  const r = await win.webContents.executeJavaScript(`(async () => ({
+    hasBridge: typeof window.agency === 'object' && typeof window.agency.install === 'function',
+    nodeLeaked: typeof require !== 'undefined' || typeof process !== 'undefined',
+    tabs: [...document.querySelectorAll('#tabs button')].map(b => b.textContent),
+    agents: ((await window.agency.readData('org.json')) || {}).total_agents,
+    skills: ((await window.agency.readData('skills-index.json')) || {}).total,
+    tools: Object.keys(await window.agency.listTools()).length,
+    keys: Object.keys(await window.agency.keysStatus()).length,
+  }))()`);
+  if (process.env.AGENCY_DEBUG) console.log('DEBUG ' + JSON.stringify(await win.webContents.executeJavaScript(`(async () => { const o = {extra: typeof window.AgencyExtra}; for (const k of ['listTools','divisions','keysStatus','settingsGet','env']) { try { await Promise.race([window.agency[k](), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))]); o[k] = 'ok'; } catch (e) { o[k] = String(e.message).slice(0, 160); } } return o; })()`)));
+  console.log('SMOKE ' + JSON.stringify(r));
+  app.exit(r.hasBridge && !r.nodeLeaked && r.agents > 0 && r.tabs.length >= 9 ? 0 : 1);
+}
+
+app.whenReady().then(() => {
+  syncHome();
+  session.defaultSession.webRequest.onHeadersReceived((d, cb) => cb({ responseHeaders: Object.assign({}, d.responseHeaders, { 'Content-Security-Policy': ["default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"] }) }));
+  session.defaultSession.setPermissionRequestHandler((_w, _p, cb) => cb(false));
+  if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]));
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('window-all-closed', () => { if (child) child.kill(); if (process.platform !== 'darwin') app.quit(); });
+
+// ---- IPC
+ipcMain.handle('data:read', (_e, name) => {
+  const rel = DATA_FILES[name];
+  if (!rel) return null;
+  for (const root of [HOME, SRC_ROOT]) {
+    const f = path.join(root, rel);
+    if (fs.existsSync(f)) { const t = fs.readFileSync(f, 'utf8'); return name.endsWith('.jsonl') ? t : JSON.parse(t); }
+  }
+  return null;
+});
+ipcMain.handle('tools:list', () => { const t = lib().TOOLS; const o = {}; for (const [k, v] of Object.entries(t)) o[k] = { label: v.label, user: v.user, project: v.project, status: v.status, maxAgents: v.maxAgents || null }; return o; });
+ipcMain.handle('org:divisions', () => lib().loadOrg(HOME).divisions);
+ipcMain.handle('agent:read', (_e, id) => (/^[a-z0-9-]+$/.test(id) ? lib().readAgentFile(HOME, id) : ''));
+ipcMain.handle('dialog:folder', async () => { const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; });
+ipcMain.handle('agents:install', (_e, o) => {
+  const L = lib(), org = L.loadOrg(HOME);
+  const sel = L.select(org, { divisions: o.divisions || [], agents: o.agents || [] });
+  if (!sel.length) throw new Error('No agents matched your selection');
+  if (o.scope === 'project' && !o.dest) throw new Error('Choose a project folder first');
+  const r = L.install({ root: HOME, tool: o.tool, ids: sel.map((x) => x.id), dest: o.dest || undefined, scope: o.scope, dryRun: !!o.dryRun });
+  return { count: r.written.length, agents: sel.length, sample: r.written.slice(0, 8) };
+});
+ipcMain.handle('keys:status', () => { const o = loadKeys(); const r = {}; for (const [n, p] of Object.entries(PROVIDERS)) r[n] = { label: p.label, free: p.free, url: p.url, set: !!o[n] }; r._secure = safeStorage.isEncryptionAvailable(); return r; });
+ipcMain.handle('keys:set', (_e, name, value) => {
+  if (!PROVIDERS[name]) throw new Error('unknown provider');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('No OS keychain available. Set the key as an environment variable instead; it will not be stored in plain text.');
+  if (typeof value !== 'string' || value.trim().length < 8) throw new Error('That does not look like an API key');
+  const o = loadKeys(); o[name] = safeStorage.encryptString(value.trim()).toString('base64'); saveKeys(o); return true;
+});
+ipcMain.handle('keys:delete', (_e, name) => { const o = loadKeys(); delete o[name]; saveKeys(o); return true; });
+ipcMain.handle('settings:get', () => settings());
+ipcMain.handle('settings:set', (_e, s) => { const clean = { strategy: ['best-first', 'free-first'].includes(s.strategy) ? s.strategy : 'best-first', order: (s.order || []).filter((x) => PROVIDERS[x] || x === 'ollama') }; fs.writeFileSync(userFile('settings.json'), JSON.stringify(clean)); return clean; });
+ipcMain.handle('shell:external', (_e, url) => { if (/^https:\/\//.test(url)) return shell.openExternal(url); throw new Error('only https links'); });
+ipcMain.handle('shell:reveal', () => shell.openPath(path.join(HOME, 'data')));
+ipcMain.handle('env:info', () => new Promise((res) => execFile(PY, ['--version'], { env: baseEnv() }, (err, out, errOut) => res({ python: err ? null : String(out || errOut).trim(), platform: process.platform, home: HOME, packaged: app.isPackaged }))));
+
+ipcMain.handle('run:start', (_e, o) => {
+  if (child) throw new Error('A run is already in progress');
+  const backend = ['auto', 'claude', 'mock'].includes(o.backend) ? o.backend : 'auto';
+  const publish = ['none', 'folder', 'repo'].includes(o.publish) ? o.publish : 'none';
+  const args = ['-m', 'orchestrator.run_daily', '--backend', backend, '--publish', publish, '--scouts', String(Math.max(1, Math.min(4, +o.scouts || 3))), '--max-cost', String(Math.max(0, Math.min(100, +o.maxCost || 15)))];
+  if (o.force) args.push('--force');
+  const penv = backend === 'mock' ? {} : providerEnv();
+  const env = baseEnv(Object.assign({ LLM_BACKEND: backend }, penv));
+  child = spawn(PY, args, { cwd: HOME, env, shell: false });
+  const send = (b) => String(b).split(/\r?\n/).filter(Boolean).forEach((l) => win && !win.isDestroyed() && win.webContents.send('run:log', redact(l, penv)));
+  child.stdout.on('data', send); child.stderr.on('data', send);
+  child.on('error', (e) => { send('Could not start Python: ' + e.message); child = null; win.webContents.send('run:end', -1); });
+  child.on('close', (code) => { child = null; win && !win.isDestroyed() && win.webContents.send('run:end', code); });
+  return { pid: child.pid };
+});
+ipcMain.handle('run:stop', () => { if (child) child.kill(); return true; });
+
+ipcMain.handle('skills:run', (_e, o) => new Promise((resolve, reject) => {
+  if (!/^[a-z0-9][a-z0-9.-]*$/.test(o.id)) return reject(new Error('bad skill id'));
+  const args = ['-m', 'skills', 'run', o.id];
+  for (const [k, v] of Object.entries(o.args || {})) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) args.push('--arg', k + '=' + String(v));
+  args.push('-');
+  const penv = o.id.startsWith('as-') ? providerEnv() : {};
+  const p = execFile(PY, args, { cwd: HOME, env: baseEnv(penv), timeout: 120000, maxBuffer: 4 * 1024 * 1024 }, (err, out, errOut) => {
+    if (err && !out) return reject(new Error(redact(errOut || err.message, penv)));
+    resolve(redact(out, penv) + (errOut ? '\n' + redact(errOut, penv) : ''));
+  });
+  p.stdin.end(String(o.text || ''));
+}));

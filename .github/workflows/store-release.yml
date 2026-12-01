@@ -1,0 +1,89 @@
+name: Store Release (approval required)
+# Manual only. The "store-production" Environment must have Required reviewers so a human approves every release.
+on:
+  workflow_dispatch:
+    inputs:
+      project: { description: "Folder under projects/", required: true }
+      platform: { type: choice, options: [android, ios], required: true }
+      track: { description: "android: internal|alpha|beta|production ; ios: testflight|appstore", default: internal }
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      project: ${{ steps.v.outputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: v
+        env: { PROJECT: "${{ inputs.project }}" }
+        run: |
+          case "$PROJECT" in projects/[a-z0-9]*) ;; *) echo "invalid project path"; exit 1;; esac
+          echo "$PROJECT" | grep -Eq '^projects/[A-Za-z0-9._-]+$' || { echo "invalid project path"; exit 1; }
+          test -f "$PROJECT/SECURITY-REPORT.md" && grep -q PASSED "$PROJECT/SECURITY-REPORT.md" || { echo "security report missing or not PASSED"; exit 1; }
+          python3 -m orchestrator.secrets_guard scan "$PROJECT"
+          echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: validate
+    if: inputs.platform == 'android'
+    runs-on: ubuntu-latest
+    environment: store-production
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Build release bundle (Expo prebuild + Gradle)
+        working-directory: ${{ needs.validate.outputs.project }}
+        run: |
+          npm install --ignore-scripts
+          npx expo prebuild --platform android --no-install
+          (cd android && ./gradlew bundleRelease)
+      - id: sign
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: ${{ needs.validate.outputs.project }}/android/app/build/outputs/bundle/release
+          signingKeyBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Read package name
+        id: pkg
+        run: echo "name=$(jq -r '.android_package' '${{ needs.validate.outputs.project }}/agency.json')" >> "$GITHUB_OUTPUT"
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.pkg.outputs.name }}
+          releaseFiles: ${{ steps.sign.outputs.signedReleaseFile }}
+          track: ${{ inputs.track }}
+          status: completed
+
+  ios:
+    needs: validate
+    if: inputs.platform == 'ios'
+    runs-on: macos-latest
+    environment: store-production
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Build and upload with fastlane (template in templates/fastlane)
+        working-directory: ${{ needs.validate.outputs.project }}
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_P8_BASE64 }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          npm install --ignore-scripts
+          npx expo prebuild --platform ios --no-install
+          mkdir -p fastlane && cp "$GITHUB_WORKSPACE/templates/fastlane/Fastfile" fastlane/Fastfile
+          gem install fastlane --no-document
+          fastlane ios release track:"$TRACK"

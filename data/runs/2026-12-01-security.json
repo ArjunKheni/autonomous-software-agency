@@ -1,0 +1,21 @@
+{
+ "passed": true,
+ "counts": {
+  "low": 1,
+  "info": 1
+ },
+ "findings": [
+  {
+   "tool": "dast",
+   "severity": "low",
+   "title": "Missing X-Content-Type-Options",
+   "where": "/"
+  },
+  {
+   "tool": "ai-review",
+   "severity": "info",
+   "title": "Static page, no user input handled",
+   "where": ""
+  }
+ ]
+}

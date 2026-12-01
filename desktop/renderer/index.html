@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'">
+<title>Autonomous Software Agency</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" id="live-dot"></span><h1>Autonomous Software Agency</h1></div>
+  <nav id="tabs" role="tablist" aria-label="Sections"></nav>
+  <div class="meta"><span id="updated" class="muted"></span> <button id="refresh" type="button">Refresh</button></div>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="view" tabindex="-1"></main>
+<footer class="foot muted">Desktop app. API keys live only in your OS keychain. Nothing here is uploaded.</footer>
+<script src="app.js"></script>
+<script src="desktop.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

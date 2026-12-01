@@ -1,0 +1,258 @@
+{
+ "run": "2026-12-01",
+ "tasks": [
+  {
+   "id": "discover-res-hacker-news-scout",
+   "title": "Scout ideas: Hacker News (Show HN / Ask HN)",
+   "division": "res",
+   "assignee": "res-hacker-news-scout",
+   "status": "done",
+   "parent": null,
+   "stage": "discover",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:11Z"
+  },
+  {
+   "id": "discover-res-github-trending-scout",
+   "title": "Scout ideas: GitHub trending and gaps",
+   "division": "res",
+   "assignee": "res-github-trending-scout",
+   "status": "done",
+   "parent": null,
+   "stage": "discover",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:11Z"
+  },
+  {
+   "id": "discover-res-reddit-pain-scout",
+   "title": "Scout ideas: Reddit and forum pain points",
+   "division": "res",
+   "assignee": "res-reddit-pain-scout",
+   "status": "done",
+   "parent": null,
+   "stage": "discover",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:11Z"
+  },
+  {
+   "id": "rank",
+   "title": "Rank ideas with the judging panel",
+   "division": "res",
+   "assignee": "res-idea-ranking-panel-lead",
+   "status": "done",
+   "parent": null,
+   "stage": "rank",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:11Z"
+  },
+  {
+   "id": "T1",
+   "title": "Define MVP scope and acceptance criteria",
+   "division": "prd",
+   "assignee": "prd-mvp-definer",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T1.1",
+   "title": "List must-have features",
+   "division": "prd",
+   "assignee": "prd-mvp-definer",
+   "status": "done",
+   "parent": "T1",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T1.2",
+   "title": "Write acceptance criteria",
+   "division": "prd",
+   "assignee": "prd-mvp-definer",
+   "status": "done",
+   "parent": "T1",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T2",
+   "title": "Design the interface",
+   "division": "des",
+   "assignee": "des-ui-designer",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T2.1",
+   "title": "Layout and states",
+   "division": "des",
+   "assignee": "des-ui-designer",
+   "status": "done",
+   "parent": "T2",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T2.2",
+   "title": "Accessibility pass",
+   "division": "des",
+   "assignee": "des-ui-designer",
+   "status": "done",
+   "parent": "T2",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T3",
+   "title": "Build the app",
+   "division": "fe",
+   "assignee": "fe-vanilla-js-engineer",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T3.1",
+   "title": "Implement UI",
+   "division": "fe",
+   "assignee": "fe-vanilla-js-engineer",
+   "status": "done",
+   "parent": "T3",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T3.2",
+   "title": "Persist data locally",
+   "division": "fe",
+   "assignee": "fe-vanilla-js-engineer",
+   "status": "done",
+   "parent": "T3",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  },
+  {
+   "id": "T4",
+   "title": "Write and run tests",
+   "division": "qa",
+   "assignee": "qa-unit-test-engineer",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T4.1",
+   "title": "Unit tests",
+   "division": "qa",
+   "assignee": "qa-unit-test-engineer",
+   "status": "done",
+   "parent": "T4",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T4.2",
+   "title": "Edge cases",
+   "division": "qa",
+   "assignee": "qa-unit-test-engineer",
+   "status": "done",
+   "parent": "T4",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T5",
+   "title": "Security review and local pen-test",
+   "division": "sec",
+   "assignee": "sec-web-pentester",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T5.1",
+   "title": "SAST and secrets",
+   "division": "sec",
+   "assignee": "sec-web-pentester",
+   "status": "done",
+   "parent": "T5",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T5.2",
+   "title": "Local DAST probes",
+   "division": "sec",
+   "assignee": "sec-web-pentester",
+   "status": "done",
+   "parent": "T5",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T6",
+   "title": "Write README and launch drafts",
+   "division": "mkt",
+   "assignee": "mkt-readme-copywriter",
+   "status": "done",
+   "parent": null,
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T6.1",
+   "title": "README",
+   "division": "mkt",
+   "assignee": "mkt-readme-copywriter",
+   "status": "done",
+   "parent": "T6",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "T6.2",
+   "title": "Social drafts",
+   "division": "mkt",
+   "assignee": "mkt-readme-copywriter",
+   "status": "done",
+   "parent": "T6",
+   "stage": "plan",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:13Z"
+  },
+  {
+   "id": "design-formula",
+   "title": "Select design formulas: Precision and Craft, Speed and Focus",
+   "division": "des",
+   "assignee": "des-formula-selector",
+   "status": "done",
+   "parent": null,
+   "stage": "design",
+   "run": "2026-12-01",
+   "updated": "2026-12-01T00:27:12Z"
+  }
+ ]
+}

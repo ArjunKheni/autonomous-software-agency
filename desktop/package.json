@@ -1,0 +1,45 @@
+{
+  "name": "agency-desktop",
+  "productName": "Autonomous Software Agency",
+  "version": "1.0.0",
+  "description": "Native desktop app for the Autonomous Software Agency: browse 700+ agents, install them into your AI tools, run the daily pipeline, manage free and paid AI providers with automatic failover.",
+  "main": "main.js",
+  "author": "Autonomous Software Agency contributors",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-renderer.js",
+    "prestart": "node scripts/sync-renderer.js",
+    "start": "electron .",
+    "smoke": "AGENCY_SMOKE=1 electron .",
+    "predist": "node scripts/sync-renderer.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "dev.agency.desktop",
+    "productName": "Autonomous Software Agency",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "renderer/**", "package.json"],
+    "extraResources": [
+      { "from": "../.claude/agents", "to": "agency/.claude/agents" },
+      { "from": "../data/org.json", "to": "agency/data/org.json" },
+      { "from": "../data/projects.json", "to": "agency/data/projects.json" },
+      { "from": "../data/state.json", "to": "agency/data/state.json" },
+      { "from": "../data/tasks.json", "to": "agency/data/tasks.json" },
+      { "from": "../design", "to": "agency/design" },
+      { "from": "../skills", "to": "agency/skills", "filter": ["**/*", "!**/__pycache__/**"] },
+      { "from": "../lib", "to": "agency/lib" },
+      { "from": "../orchestrator", "to": "agency/orchestrator", "filter": ["**/*", "!**/__pycache__/**"] },
+      { "from": "../strategy", "to": "agency/strategy" },
+      { "from": "../divisions.json", "to": "agency/divisions.json" }
+    ],
+    "mac": { "category": "public.app-category.developer-tools", "target": ["dmg", "zip"] },
+    "linux": { "category": "Development", "target": ["AppImage", "deb"], "maintainer": "Autonomous Software Agency contributors" },
+    "win": { "target": ["nsis"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

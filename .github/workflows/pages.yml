@@ -1,0 +1,38 @@
+name: Dashboard (GitHub Pages)
+on:
+  push:
+    branches: [main]
+    paths: ["dashboard/**", "data/**"]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build site
+        run: |
+          mkdir -p _site/data
+          cp -r dashboard/. _site/
+          cp data/*.json data/events.jsonl _site/data/ 2>/dev/null || true
+          cp -r data/runs data/ideas _site/data/ 2>/dev/null || true
+          cp design/formulas.json _site/data/formulas.json
+          cp skills/index.json _site/data/skills-index.json
+          python3 -m orchestrator.secrets_guard scan _site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deployment
+        uses: actions/deploy-pages@v4

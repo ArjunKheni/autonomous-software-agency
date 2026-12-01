@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-01",
+ "ideas": [
+  {
+   "name": "Regex Dojo",
+   "slug": "regex-dojo",
+   "pitch": "Bite-size regex puzzles with instant feedback, fully offline.",
+   "category": "developer-tools",
+   "platform": "web",
+   "audience": "developers",
+   "evidence": [
+    "demo"
+   ],
+   "scores": {
+    "impact": 7.0,
+    "feasibility": 9.0,
+    "novelty": 7.0,
+    "distribution": 8.0
+   },
+   "total": 7.7
+  },
+  {
+   "name": "Unit Pal",
+   "slug": "unit-pal",
+   "pitch": "A fast offline unit and recipe converter that lives in your browser.",
+   "category": "utilities",
+   "platform": "web",
+   "audience": "home cooks",
+   "evidence": [
+    "demo"
+   ],
+   "scores": {
+    "impact": 6.0,
+    "feasibility": 10.0,
+    "novelty": 4.0,
+    "distribution": 6.0
+   },
+   "total": 6.6
+  }
+ ]
+}

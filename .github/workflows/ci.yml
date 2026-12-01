@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: python3 agency/generate.py --check
+      - run: python3 scripts/lint.py
+      - run: python3 -m unittest discover -s tests
+      - name: Every skill passes its self-test
+        run: python3 -m skills selftest
+      - run: python3 -m orchestrator.secrets_guard scan .
+      - run: node scripts/install.js --list tools
+      - name: Offline pipeline smoke test
+        run: python3 -m orchestrator.run_daily --backend mock --publish none --force

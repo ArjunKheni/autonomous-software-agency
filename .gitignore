@@ -1,0 +1,21 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+service-account*.json
+.npmrc
+# build output
+node_modules/
+workspace/
+__pycache__/
+*.pyc
+desktop/dist/
+desktop/out/
+.DS_Store

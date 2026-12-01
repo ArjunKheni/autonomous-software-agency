@@ -1,0 +1,44 @@
+{
+ "projects": [
+  {
+   "date": "2026-12-01",
+   "name": "Regex Dojo",
+   "slug": "regex-dojo",
+   "pitch": "Bite-size regex puzzles with instant feedback, fully offline.",
+   "category": "developer-tools",
+   "platform": "web",
+   "score": 7.7,
+   "tasks": 22,
+   "design": [
+    "precision-dense",
+    "speed-keyboard"
+   ],
+   "design_audit": {
+    "remaining": 0,
+    "notes": []
+   },
+   "tests": {
+    "passed": true,
+    "ran": "npm test"
+   },
+   "security": {
+    "passed": true,
+    "counts": {
+     "low": 1,
+     "info": 1
+    }
+   },
+   "published": {
+    "mode": "none",
+    "url": null,
+    "path": null
+   },
+   "repo_url": null,
+   "path": null,
+   "status": "completed",
+   "cost_usd": 0.0,
+   "demo": true,
+   "finished": "2026-12-01T00:27:14Z"
+  }
+ ]
+}

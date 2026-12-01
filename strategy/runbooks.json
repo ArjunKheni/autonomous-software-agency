@@ -1,0 +1,516 @@
+{
+ "runbooks": [
+  {
+   "slug": "daily-ship",
+   "name": "Daily ship (default)",
+   "summary": "One verified project published per day.",
+   "phases": [
+    {
+     "name": "Discover",
+     "division": "res",
+     "roster": [
+      "res-vp",
+      "res-trend-scouting-lead",
+      "res-idea-ranking-panel-lead"
+     ],
+     "output": "Ranked ideas with evidence"
+    },
+    {
+     "name": "Decide and plan",
+     "division": "prd",
+     "roster": [
+      "ceo",
+      "prd-vp",
+      "prg-task-dispatch-lead"
+     ],
+     "output": "Go decision and task ledger"
+    },
+    {
+     "name": "Build",
+     "division": "fe",
+     "roster": [
+      "fe-vp",
+      "des-vp",
+      "be-vp"
+     ],
+     "output": "Working app"
+    },
+    {
+     "name": "Verify",
+     "division": "qa",
+     "roster": [
+      "qa-vp",
+      "qa-test-automation-lead",
+      "qa-reality-checker"
+     ],
+     "output": "Tests with evidence"
+    },
+    {
+     "name": "Harden",
+     "division": "sec",
+     "roster": [
+      "c-ciso",
+      "sec-vp",
+      "sec-offensive-security-self-testing-lead"
+     ],
+     "output": "Security gate passed"
+    },
+    {
+     "name": "Launch",
+     "division": "mkt",
+     "roster": [
+      "mkt-vp",
+      "gro-github-authority-lead"
+     ],
+     "output": "README and drafts"
+    },
+    {
+     "name": "Publish",
+     "division": "rel",
+     "roster": [
+      "rel-vp",
+      "rel-release-management-lead"
+     ],
+     "output": "Public repo or folder"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Discover",
+     "agents": [
+      "res-vp",
+      "res-trend-scouting-lead",
+      "res-idea-ranking-panel-lead"
+     ]
+    },
+    {
+     "group": "Decide and plan",
+     "agents": [
+      "ceo",
+      "prd-vp",
+      "prg-task-dispatch-lead"
+     ]
+    },
+    {
+     "group": "Build",
+     "agents": [
+      "fe-vp",
+      "des-vp",
+      "be-vp"
+     ]
+    },
+    {
+     "group": "Verify",
+     "agents": [
+      "qa-vp",
+      "qa-test-automation-lead",
+      "qa-reality-checker"
+     ]
+    },
+    {
+     "group": "Harden",
+     "agents": [
+      "c-ciso",
+      "sec-vp",
+      "sec-offensive-security-self-testing-lead"
+     ]
+    },
+    {
+     "group": "Launch",
+     "agents": [
+      "mkt-vp",
+      "gro-github-authority-lead"
+     ]
+    },
+    {
+     "group": "Publish",
+     "agents": [
+      "rel-vp",
+      "rel-release-management-lead"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "startup-mvp",
+   "name": "Startup MVP",
+   "summary": "Idea to deployable MVP in a week.",
+   "phases": [
+    {
+     "name": "Validate",
+     "division": "res",
+     "roster": [
+      "res-vp",
+      "res-market-analysis-lead",
+      "res-competitor-intelligence-lead"
+     ],
+     "output": "Market brief"
+    },
+    {
+     "name": "Define",
+     "division": "prd",
+     "roster": [
+      "prd-vp",
+      "prd-requirements-lead"
+     ],
+     "output": "PRD"
+    },
+    {
+     "name": "Design",
+     "division": "des",
+     "roster": [
+      "des-vp",
+      "des-ux-research-lead"
+     ],
+     "output": "Design system"
+    },
+    {
+     "name": "Build",
+     "division": "fe",
+     "roster": [
+      "fe-vp",
+      "be-vp",
+      "ops-vp"
+     ],
+     "output": "MVP"
+    },
+    {
+     "name": "Test and secure",
+     "division": "qa",
+     "roster": [
+      "qa-vp",
+      "sec-vp"
+     ],
+     "output": "Release candidate"
+    },
+    {
+     "name": "Launch",
+     "division": "mkt",
+     "roster": [
+      "mkt-vp",
+      "gro-vp"
+     ],
+     "output": "Launch plan"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Validate",
+     "agents": [
+      "res-vp",
+      "res-market-analysis-lead",
+      "res-competitor-intelligence-lead"
+     ]
+    },
+    {
+     "group": "Define",
+     "agents": [
+      "prd-vp",
+      "prd-requirements-lead"
+     ]
+    },
+    {
+     "group": "Design",
+     "agents": [
+      "des-vp",
+      "des-ux-research-lead"
+     ]
+    },
+    {
+     "group": "Build",
+     "agents": [
+      "fe-vp",
+      "be-vp",
+      "ops-vp"
+     ]
+    },
+    {
+     "group": "Test and secure",
+     "agents": [
+      "qa-vp",
+      "sec-vp"
+     ]
+    },
+    {
+     "group": "Launch",
+     "agents": [
+      "mkt-vp",
+      "gro-vp"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "security-audit",
+   "name": "Security audit",
+   "summary": "Deep security review of one project.",
+   "phases": [
+    {
+     "name": "Threat model",
+     "division": "sec",
+     "roster": [
+      "sec-application-security-lead",
+      "sec-threat-modeler"
+     ],
+     "output": "Threat model"
+    },
+    {
+     "name": "Test",
+     "division": "sec",
+     "roster": [
+      "sec-offensive-security-self-testing-lead",
+      "sec-web-pentester",
+      "sec-api-fuzzer"
+     ],
+     "output": "Findings"
+    },
+    {
+     "name": "Supply chain",
+     "division": "sec",
+     "roster": [
+      "sec-supply-chain-lead",
+      "sec-sbom-engineer"
+     ],
+     "output": "SBOM and dependency report"
+    },
+    {
+     "name": "Fix and verify",
+     "division": "sec",
+     "roster": [
+      "sec-reporting-and-verification-lead",
+      "sec-remediation-verifier"
+     ],
+     "output": "Verified fixes"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Threat model",
+     "agents": [
+      "sec-application-security-lead",
+      "sec-threat-modeler"
+     ]
+    },
+    {
+     "group": "Test",
+     "agents": [
+      "sec-offensive-security-self-testing-lead",
+      "sec-web-pentester",
+      "sec-api-fuzzer"
+     ]
+    },
+    {
+     "group": "Supply chain",
+     "agents": [
+      "sec-supply-chain-lead",
+      "sec-sbom-engineer"
+     ]
+    },
+    {
+     "group": "Fix and verify",
+     "agents": [
+      "sec-reporting-and-verification-lead",
+      "sec-remediation-verifier"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "mobile-store-release",
+   "name": "Mobile store release",
+   "summary": "Take a mobile app to Google Play and/or the App Store.",
+   "phases": [
+    {
+     "name": "Compliance",
+     "division": "rel",
+     "roster": [
+      "rel-store-compliance-lead",
+      "leg-store-policy-lead"
+     ],
+     "output": "Data safety, privacy labels, ratings"
+    },
+    {
+     "name": "Listing",
+     "division": "rel",
+     "roster": [
+      "rel-app-store-optimisation-lead",
+      "loc-vp"
+     ],
+     "output": "Listing and screenshots"
+    },
+    {
+     "name": "Build and sign",
+     "division": "rel",
+     "roster": [
+      "rel-release-management-lead",
+      "mob-vp"
+     ],
+     "output": "Signed bundle"
+    },
+    {
+     "name": "Approve and release",
+     "division": "rel",
+     "roster": [
+      "rel-vp",
+      "c-coo"
+     ],
+     "output": "Human-approved rollout"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Compliance",
+     "agents": [
+      "rel-store-compliance-lead",
+      "leg-store-policy-lead"
+     ]
+    },
+    {
+     "group": "Listing",
+     "agents": [
+      "rel-app-store-optimisation-lead",
+      "loc-vp"
+     ]
+    },
+    {
+     "group": "Build and sign",
+     "agents": [
+      "rel-release-management-lead",
+      "mob-vp"
+     ]
+    },
+    {
+     "group": "Approve and release",
+     "agents": [
+      "rel-vp",
+      "c-coo"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "launch-week",
+   "name": "Launch week",
+   "summary": "Seven days of honest, organic launch activity.",
+   "phases": [
+    {
+     "name": "Prepare",
+     "division": "mkt",
+     "roster": [
+      "mkt-launch-lead"
+     ],
+     "output": "Assets and drafts"
+    },
+    {
+     "name": "Launch",
+     "division": "gro",
+     "roster": [
+      "gro-github-authority-lead",
+      "gro-community-lead"
+     ],
+     "output": "Posts reviewed by a human"
+    },
+    {
+     "name": "Listen",
+     "division": "sup",
+     "roster": [
+      "sup-vp",
+      "gro-customer-feedback-lead"
+     ],
+     "output": "Feedback triage"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Prepare",
+     "agents": [
+      "mkt-launch-lead"
+     ]
+    },
+    {
+     "group": "Launch",
+     "agents": [
+      "gro-github-authority-lead",
+      "gro-community-lead"
+     ]
+    },
+    {
+     "group": "Listen",
+     "agents": [
+      "sup-vp",
+      "gro-customer-feedback-lead"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "incident",
+   "name": "Incident response",
+   "summary": "A published project has a security or reliability problem.",
+   "phases": [
+    {
+     "name": "Triage",
+     "division": "ops",
+     "roster": [
+      "ops-reliability-lead",
+      "ops-incident-commander"
+     ],
+     "output": "Severity and scope"
+    },
+    {
+     "name": "Contain",
+     "division": "sec",
+     "roster": [
+      "sec-security-operations-lead"
+     ],
+     "output": "Mitigation"
+    },
+    {
+     "name": "Fix and communicate",
+     "division": "osp",
+     "roster": [
+      "osp-maintainer-operations-lead",
+      "doc-vp"
+     ],
+     "output": "Patched release and advisory"
+    },
+    {
+     "name": "Learn",
+     "division": "agt",
+     "roster": [
+      "agt-knowledge-management-lead"
+     ],
+     "output": "Post-mortem"
+    }
+   ],
+   "roster": [
+    {
+     "group": "Triage",
+     "agents": [
+      "ops-reliability-lead",
+      "ops-incident-commander"
+     ]
+    },
+    {
+     "group": "Contain",
+     "agents": [
+      "sec-security-operations-lead"
+     ]
+    },
+    {
+     "group": "Fix and communicate",
+     "agents": [
+      "osp-maintainer-operations-lead",
+      "doc-vp"
+     ]
+    },
+    {
+     "group": "Learn",
+     "agents": [
+      "agt-knowledge-management-lead"
+     ]
+    }
+   ]
+  }
+ ]
+}

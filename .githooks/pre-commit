@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Blocks commits that contain anything key-shaped. Install: git config core.hooksPath .githooks
+python3 -m orchestrator.secrets_guard scan . --staged || { echo "Commit blocked by secret-guard."; exit 1; }

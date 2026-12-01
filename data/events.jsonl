@@ -1,0 +1,103 @@
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "start", "level": "info", "msg": "daily run 2026-12-01 (mock backend, publish=folder)"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "c-cro", "stage": "discover", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "res-hacker-news-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "res-github-trending-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "res-reddit-pain-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "discover", "level": "info", "msg": "stage discover done"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "rank", "level": "info", "msg": "stage rank done"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "GO. Chosen for the highest combined score and clear one-day scope."}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "decide", "level": "info", "msg": "stage decide done"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:36Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "plan", "level": "info", "msg": "stage plan done"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "build", "level": "info", "msg": "stage build done"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "test", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:37Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "tests", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "test", "level": "info", "msg": "stage test done"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "c-ciso", "stage": "security", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "sec-secure-code-reviewer", "stage": "review", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "security", "level": "info", "msg": "stage security done"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "marketing", "level": "info", "msg": "stage marketing done"}
+{"t": "2026-12-01T00:04:38Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:04:39Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "published via folder projects/2026-12-01-regex-dojo"}
+{"t": "2026-12-01T00:04:39Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "publish", "level": "info", "msg": "stage publish done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "start", "level": "info", "msg": "daily run 2026-12-01 (mock backend, publish=folder)"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "c-cro", "stage": "discover", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "res-hacker-news-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "res-github-trending-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "res-reddit-pain-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "discover", "level": "info", "msg": "stage discover done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "rank", "level": "info", "msg": "stage rank done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "GO. Chosen for the highest combined score and clear one-day scope."}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "decide", "level": "info", "msg": "stage decide done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "plan", "level": "info", "msg": "stage plan done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "des-ui-design-lead", "stage": "design", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "des-ui-design-lead", "stage": "design", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "design", "level": "info", "msg": "stage design done"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:02Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "build", "level": "info", "msg": "stage build done"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "des-ui-finish-gate-reviewer", "stage": "design-review", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "design-review", "level": "info", "msg": "stage design-review done"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "test", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "tests", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "test", "level": "info", "msg": "stage test done"}
+{"t": "2026-12-01T00:09:03Z", "run": "2026-12-01", "agent": "c-ciso", "stage": "security", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "sec-secure-code-reviewer", "stage": "review", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "security", "level": "info", "msg": "stage security done"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "marketing", "level": "info", "msg": "stage marketing done"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "published via folder projects/2026-12-01-focus-garden"}
+{"t": "2026-12-01T00:09:04Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "publish", "level": "info", "msg": "stage publish done"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "start", "level": "info", "msg": "daily run 2026-12-01 (mock backend, publish=none)"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "c-cro", "stage": "discover", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "res-hacker-news-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "res-github-trending-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "res-reddit-pain-scout", "stage": "scout", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "discover", "level": "info", "msg": "stage discover done"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "res-idea-ranking-panel-lead", "stage": "rank", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "rank", "level": "info", "msg": "stage rank done"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "ceo", "stage": "decide", "level": "info", "msg": "GO. Chosen for the highest combined score and clear one-day scope."}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "decide", "level": "info", "msg": "stage decide done"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:11Z", "run": "2026-12-01", "agent": "prg-task-dispatch-lead", "stage": "plan", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "plan", "level": "info", "msg": "stage plan done"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "des-ui-design-lead", "stage": "design", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "des-ui-design-lead", "stage": "design", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "design", "level": "info", "msg": "stage design done"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "fe-web-frontend-lead", "stage": "build", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "build", "level": "info", "msg": "stage build done"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "des-ui-finish-gate-reviewer", "stage": "design-review", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "design-review", "level": "info", "msg": "stage design-review done"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "test", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:12Z", "run": "2026-12-01", "agent": "qa-test-automation-lead", "stage": "tests", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "test", "level": "info", "msg": "stage test done"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "c-ciso", "stage": "security", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "sec-secure-code-reviewer", "stage": "review", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "security", "level": "info", "msg": "stage security done"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "mkt-content-marketing-lead", "stage": "marketing", "level": "info", "msg": "working"}
+{"t": "2026-12-01T00:27:13Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "marketing", "level": "info", "msg": "stage marketing done"}
+{"t": "2026-12-01T00:27:14Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "stage started"}
+{"t": "2026-12-01T00:27:14Z", "run": "2026-12-01", "agent": "rel-release-management-lead", "stage": "publish", "level": "info", "msg": "published via none "}
+{"t": "2026-12-01T00:27:14Z", "run": "2026-12-01", "agent": "orchestrator", "stage": "publish", "level": "info", "msg": "stage publish done"}

@@ -1,0 +1,20 @@
+# Template used by .github/workflows/store-release.yml (iOS). One-time setup needed:
+# an App Store Connect app record, an API key, and a private "match" certificates repo.
+default_platform(:ios)
+platform :ios do
+  lane :release do |options|
+    key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_content: Base64.decode64(ENV["APP_STORE_CONNECT_KEY_P8_BASE64"]),
+      is_key_content_base64: false
+    )
+    match(type: "appstore", readonly: true, api_key: key)
+    build_app(workspace: Dir["../ios/*.xcworkspace"].first&.sub("../", ""), scheme: Dir["../ios/*.xcworkspace"].first.split("/").last.sub(".xcworkspace", ""), export_method: "app-store")
+    if options[:track] == "appstore"
+      deliver(api_key: key, submit_for_review: false, force: true)
+    else
+      pilot(api_key: key, skip_waiting_for_build_processing: true)
+    end
+  end
+end

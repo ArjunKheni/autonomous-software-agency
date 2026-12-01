@@ -1,0 +1,44 @@
+{
+ "projects": [
+  {
+   "date": "2026-12-01",
+   "name": "Focus Garden",
+   "slug": "focus-garden",
+   "pitch": "A calm focus timer that grows a tiny garden as you finish sessions.",
+   "category": "productivity",
+   "platform": "web",
+   "score": 7.65,
+   "tasks": 22,
+   "design": [
+    "merchant-utility",
+    "adaptive-material"
+   ],
+   "design_audit": {
+    "remaining": 0,
+    "notes": []
+   },
+   "tests": {
+    "passed": true,
+    "ran": "npm test"
+   },
+   "security": {
+    "passed": true,
+    "counts": {
+     "low": 1,
+     "info": 1
+    }
+   },
+   "published": {
+    "mode": "folder",
+    "url": null,
+    "path": "projects/2026-12-01-focus-garden"
+   },
+   "repo_url": null,
+   "path": "projects/2026-12-01-focus-garden",
+   "status": "published",
+   "cost_usd": 0.0,
+   "demo": true,
+   "finished": "2026-12-01T00:09:04Z"
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+name: Daily Agency Run
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      backend:
+        type: choice
+        options: [claude, mock]
+        default: claude
+      publish:
+        type: choice
+        options: [folder, repo, none]
+        default: folder
+      force:
+        type: boolean
+        default: false
+concurrency:
+  group: agency-daily
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+jobs:
+  # Job 1 runs the agents and generated code. It can read secrets but has NO write access to the repo.
+  run:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      has_output: ${{ steps.out.outputs.has_output }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Check credentials
+        id: creds
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BACKEND: ${{ inputs.backend || 'claude' }}
+        run: |
+          if [ "$BACKEND" = "claude" ] && [ -z "$KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY is not set - skipping the daily run. Add it under Settings > Secrets."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install tools
+        if: steps.creds.outputs.go == 'true'
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          pip install --quiet semgrep bandit || true
+      - name: Run the agency
+        if: steps.creds.outputs.go == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          AGENCY_OWNER: ${{ github.repository_owner }}
+          BACKEND: ${{ inputs.backend || 'claude' }}
+          PUBLISH: ${{ inputs.publish || 'folder' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python3 -m orchestrator.run_daily --backend "$BACKEND" --publish "$PUBLISH" $FORCE
+      - name: Secret scan of output
+        if: steps.creds.outputs.go == 'true'
+        run: python3 -m orchestrator.secrets_guard scan data && python3 -m orchestrator.secrets_guard scan projects
+      - id: out
+        run: echo "has_output=${{ steps.creds.outputs.go }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.creds.outputs.go == 'true'
+        with:
+          name: agency-output
+          path: |
+            data
+            projects
+          retention-days: 3
+
+  # Job 2 has write access but NO secrets and executes no generated code: it only re-scans and commits.
+  commit:
+    needs: run
+    if: needs.run.outputs.has_output == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with:
+          name: agency-output
+          path: incoming
+      - name: Merge, scan, commit
+        run: |
+          rsync -a incoming/data/ data/
+          [ -d incoming/projects ] && rsync -a incoming/projects/ projects/ || true
+          rm -rf incoming
+          python3 -m orchestrator.secrets_guard scan data
+          python3 -m orchestrator.secrets_guard scan projects
+          git config user.name "agency-bot"
+          git config user.email "agency-bot@users.noreply.github.com"
+          git add data projects
+          git diff --cached --quiet || git commit -m "chore: daily agency run $(date -u +%F)"
+          git push
+
+  pages:
+    needs: commit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

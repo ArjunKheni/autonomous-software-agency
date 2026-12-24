@@ -1,4 +1,8 @@
 <p align="center">
+  <strong>English</strong> &middot; <a href="README.pt.md">Português</a>
+</p>
+
+<p align="center">
   <img src="docs/assets/banner.svg" alt="Autonomous Software Agency: 749 AI agents, 2,071 self-tested skills" width="100%">
 </p>
 
